@@ -6,6 +6,7 @@ import TerrainWorker from '../../workers/terrainWorker?worker';
 import { vec2 } from 'gl-matrix';
 import type { PlayerState } from "../player/player";
 import { State } from "../state";
+import RAPIER from '@dimforge/rapier3d-compat';
 
 interface TerrainJob {
     terrain: TerrainState;
@@ -41,6 +42,8 @@ export class TerrainsState {
 
     private _workers: TerrainWorkerSlot[] = [];
     private _workerQueue: TerrainJob[] = [];
+    private readonly _physicsWorld: RAPIER.World;
+    private readonly _terrainColliders = new Map<TerrainState, RAPIER.Collider>();
 
     private _player: PlayerState;
     private readonly _size = 200;
@@ -51,6 +54,7 @@ export class TerrainsState {
 
         const state = State.getInstance();
         this._player = state.player;
+        this._physicsWorld = state.physics.world;
 
         const { maxIteration, subdivisions, lacunarity, persistence, baseEmplitude, power, frequency, verticalOffset } = DEFAULT_TERRAINS_CONFIGS;
 
@@ -193,6 +197,8 @@ export class TerrainsState {
         const iter = this.getIterations(precision);
         const terrain = new TerrainState({ id: chunkPosition, size: size, center: centerOfChunk, precision: precision, terrains: this });
         this._terrains.set(chunkPosition, terrain);
+        terrain.events.once('ready', () => this.createTerrainCollider(terrain));
+        terrain.events.once('destroy', () => this.removeTerrainCollider(terrain));
 
 
         const terrainData: TerrainEvent = {
@@ -225,6 +231,42 @@ export class TerrainsState {
             this.dispatchJobs();
         });
 
+    }
+    private createTerrainCollider(terrain: TerrainState): void {
+        const positions = terrain.position;
+        const sourceIndices = terrain.indices;
+        const indices = new Uint32Array(sourceIndices.length);
+
+        // The terrain grid alternates triangle winding, so orient every face upward.
+        for (let i = 0; i < sourceIndices.length; i += 3) {
+            const a = sourceIndices[i];
+            const b = sourceIndices[i + 1];
+            const c = sourceIndices[i + 2];
+            const aOffset = a * 3;
+            const bOffset = b * 3;
+            const cOffset = c * 3;
+            const normalY =
+                (positions[bOffset + 2] - positions[aOffset + 2]) * (positions[cOffset] - positions[aOffset]) -
+                (positions[bOffset] - positions[aOffset]) * (positions[cOffset + 2] - positions[aOffset + 2]);
+
+            indices[i] = a;
+            indices[i + 1] = normalY < 0 ? c : b;
+            indices[i + 2] = normalY < 0 ? b : c;
+        }
+
+        const collider = this._physicsWorld.createCollider(
+            RAPIER.ColliderDesc.trimesh(positions, indices),
+        );
+        this._terrainColliders.set(terrain, collider);
+    }
+    private removeTerrainCollider(terrain: TerrainState): void {
+        const collider = this._terrainColliders.get(terrain);
+        if (!collider) {
+            return;
+        }
+
+        this._physicsWorld.removeCollider(collider, true);
+        this._terrainColliders.delete(terrain);
     }
     public destroyTerrain(id: ChunksPosition) {
         const terrain = this._terrains.get(id);

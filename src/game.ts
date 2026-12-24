@@ -6,7 +6,7 @@ export class Game {
 
     private readonly _view: View;
     private readonly _state: State;
-    private _stats!: Stats;
+    private _stats?: Stats;
 
     constructor() {
 
@@ -41,12 +41,12 @@ export class Game {
         this.update();
     }
     private update(): void {
-        this._stats.begin();
+        this._stats?.begin();
 
         this._state.update();
         this._view.update();
 
-        this._stats.end();
+        this._stats?.end();
         requestAnimationFrame(this.update);
     }
 

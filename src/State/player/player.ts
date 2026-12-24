@@ -2,7 +2,7 @@ import type { PlayerOptions, Position } from './types';
 import { DEFAULT_PLAYER_OPTIONS, PLAYER_CAPSULE_LENGTH, PLAYER_RADIUS, easeTowards, PLAYER_ROTATION_SPEED } from './default';
 import { State } from '../state';
 import type { Controls } from '../controls/controls';
-import type { Time } from '../Time';
+import RAPIER from '@dimforge/rapier3d-compat';
 import { vec2 } from 'gl-matrix';
 
 
@@ -17,8 +17,10 @@ export class PlayerState {
     private _maxHeight: number;
 
     private _position: Position;
-    private _controls: Controls;
-    private _time: Time;
+    private readonly _controls: Controls;
+    private readonly _body: RAPIER.RigidBody;
+    private readonly _collider: RAPIER.Collider;
+    private readonly _characterController: RAPIER.KinematicCharacterController;
 
 
     constructor(options: Partial<PlayerOptions> = {}) {
@@ -26,7 +28,6 @@ export class PlayerState {
         const state = State.getInstance();
 
         this._controls = state.controls;
-        this._time = state.time;
 
 
         const { rotation, normalAcceleration, boostAcceleration, jumpPower, speed, position, maxHeight, minHeight } = DEFAULT_PLAYER_OPTIONS;
@@ -41,6 +42,23 @@ export class PlayerState {
 
         this._position = options.position ?? position;
 
+        const world = state.physics.world;
+        this._body = world.createRigidBody(
+            RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(
+                this._position.cur.x,
+                this._position.cur.y,
+                this._position.cur.z,
+            ),
+        );
+        this._collider = world.createCollider(
+            RAPIER.ColliderDesc.capsule(PLAYER_CAPSULE_LENGTH * 0.5, PLAYER_RADIUS),
+            this._body,
+        );
+        this._characterController = world.createCharacterController(0.02);
+        this._characterController.setUp(new RAPIER.Vector3(0, 1, 0));
+        this._characterController.setMaxSlopeClimbAngle(Math.PI / 4);
+        this._characterController.enableSnapToGround(0.2);
+
     }
     get position() {
         return this._position;
@@ -49,56 +67,73 @@ export class PlayerState {
         return this._rotation;
     }
 
-    public update(): void {
+    public update(deltaTime: number): void {
         const is = this._controls.down;
-        const deltaTime = this._time.deltaTime;
         const turnDirection = Number(is.strafeLeft) - Number(is.strafeRight);
         this._rotation += turnDirection * PLAYER_ROTATION_SPEED * deltaTime;
+
+        const current = this._body.translation();
+        this._position.cur.set(current.x, current.y, current.z);
+        let targetX = current.x;
+        let targetY = current.y;
+        let targetZ = current.z;
 
         const moveDirection = Number(is.backward) - Number(is.forward);
         if (moveDirection !== 0) {
             this._speed = is.boost ? this._boostAcceleration : this._normalAcceleration;
-            const distance = moveDirection * this._speed * this._time.deltaTime;
-            this._position.cur.x += Math.sin(this._rotation) * distance;
-            this._position.cur.z += Math.cos(this._rotation) * distance;
-        }
-        // jump 
-        if (is.jump) {
-            this._position.cur.y += this._jumpPower * deltaTime;
+            const distance = moveDirection * this._speed * deltaTime;
+            targetX += Math.sin(this._rotation) * distance;
+            targetZ += Math.cos(this._rotation) * distance;
         }
 
+        if (is.jump) {
+            targetY += this._jumpPower * deltaTime;
+        }
 
         const terrainHeight = State.getInstance().Terrains.getHeightAt(vec2.fromValues(
-            this._position.cur.x,
-            this._position.cur.z
+            targetX,
+            targetZ,
         ));
 
-        // update height offset
         let groundY = 0;
         if (terrainHeight !== undefined) {
             const groundOffset = PLAYER_RADIUS + PLAYER_CAPSULE_LENGTH * 0.5;
             groundY = groundOffset + terrainHeight;
-            this._position.cur.y = easeTowards(
-                this._position.cur.y,
+            targetY = easeTowards(
+                targetY,
                 groundY,
                 deltaTime
             );
 
-            if (this._position.cur.y - groundY >= this._maxHeight) {
-                this._position.cur.y = groundY;
+            if (targetY - groundY >= this._maxHeight) {
+                targetY = groundY;
             }
         }
-        if (this._position.cur.y - groundY >= this._maxHeight) {
-            this._position.cur.y -= this._jumpPower * deltaTime;
+        if (targetY - groundY >= this._maxHeight) {
+            targetY -= this._jumpPower * deltaTime;
         }
 
-        this._position.delta.set(
-            this._position.cur.x - this._position.prev.x,
-            this._position.cur.y - this._position.prev.y,
-            this._position.cur.z - this._position.prev.z
+        this._characterController.computeColliderMovement(
+            this._collider,
+            new RAPIER.Vector3(targetX - current.x, targetY - current.y, targetZ - current.z),
         );
+
+        const movement = this._characterController.computedMovement();
+        this._body.setNextKinematicTranslation(new RAPIER.Vector3(
+            current.x + movement.x,
+            current.y + movement.y,
+            current.z + movement.z,
+        ));
+    }
+
+    public syncFromPhysics(previousPosition: Position['cur'], frameDeltaTime: number): void {
+        const position = this._body.translation();
+        this._position.cur.set(position.x, position.y, position.z);
+        this._position.delta.subVectors(this._position.cur, previousPosition);
         this._position.prev.copy(this._position.cur);
-        this._speed = Math.hypot(this._position.delta.x, this._position.delta.z);
+        this._speed = frameDeltaTime > 0
+            ? Math.hypot(this._position.delta.x, this._position.delta.z) / frameDeltaTime
+            : 0;
     }
 
 

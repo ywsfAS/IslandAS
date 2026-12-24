@@ -16,12 +16,14 @@ import { TreesState } from "./trees/trees";
 import { FenceState } from "./fences/fence";
 import { BushesState } from "./bush/bush";
 import { RocksState } from "./rocks/rocks";
+import { PhysicsWorld } from "./physics/physicsWorld";
 export class State {
     public static instance: State;
 
     private readonly _time: Time;
     private readonly _viewport: Viewport;
     private readonly _controls: Controls;
+    private readonly _physics: PhysicsWorld;
     private readonly _player: PlayerState;
     private readonly _camera: CameraState;
     private readonly _terrains: TerrainsState;
@@ -49,6 +51,7 @@ export class State {
     private constructor() {
         State.instance = this;
 
+        this._physics = new PhysicsWorld();
         this._time = new Time();
         this._viewport = new Viewport();
         this._controls = new Controls();
@@ -111,6 +114,9 @@ export class State {
     }
     get controls() {
         return this._controls;
+    }
+    get physics() {
+        return this._physics;
     }
     get player() {
         return this._player;
@@ -181,10 +187,12 @@ export class State {
     }
 
     public update() {
-        this._controls.update();
-        this._player.update();
-        this._camera.update();
         this._time.update();
+        this._controls.update();
+        const previousPlayerPosition = this._player.position.cur.clone();
+        this._physics.step(this._time.rawDeltaTime, deltaTime => this._player.update(deltaTime));
+        this._player.syncFromPhysics(previousPlayerPosition, this._time.rawDeltaTime);
+        this._camera.update();
         this._sun.update();
         this._terrains.update();
         this._zoneManager.update();
