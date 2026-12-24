@@ -48,6 +48,7 @@ export abstract class InteractiveCard<
             position: 'relative',
             display: 'inline-flex',
             alignItems: 'center',
+            cursor: 'pointer',
             pointerEvents: 'none',
         });
 
