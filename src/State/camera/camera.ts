@@ -4,7 +4,8 @@ import { State } from "../state";
 import { DEFAULT_CAMERA_STATE_CONFIG } from './default';
 import type { Viewport } from "../viewport/viewport";
 import type { CameraStateOptions } from "./types";
-import { mat4, quat2, vec3 } from 'gl-matrix';
+import { mat4, quat2, vec3, vec2 } from 'gl-matrix';
+import type { TerrainsState } from "../terrains/terrains";
 
 
 export class CameraState {
@@ -12,9 +13,10 @@ export class CameraState {
     private _phi: number;
     private _theta: number;
 
-    private _minPhi: number = 0.1;
-    private _maxPhi: number = Math.PI - 0.1;
-    private _verOffset: number = 10;
+    private _minPhi: number;
+    // prevent it from the under-ground view 
+    private _maxPhi: number;
+    private _verOffset: number;
 
     private _distance: number;
 
@@ -24,18 +26,24 @@ export class CameraState {
     private readonly _player: PlayerState;
     private readonly _viewport: Viewport;
     private readonly _controls: Controls;
+    private readonly _terrains: TerrainsState;
 
     constructor(options: Partial<CameraStateOptions> = {}) {
-        const { initPhi, initTheta, distance } = DEFAULT_CAMERA_STATE_CONFIG;
+        const { initPhi, initTheta, distance, maxPhi, verOffset, minPhi } = DEFAULT_CAMERA_STATE_CONFIG;
 
         const state = State.getInstance();
 
         this._player = state.player;
         this._viewport = state.viewport;
         this._controls = state.controls;
+        this._terrains = state.Terrains;
 
         this._phi = options.initPhi ?? initPhi;
         this._theta = options.initTheta ?? initTheta;
+
+        this._minPhi = options.minPhi ?? minPhi;
+        this._maxPhi = options.maxPhi ?? maxPhi;
+        this._verOffset = options.verOffset ?? verOffset;
 
         this._quaterion = quat2.create();
         this._position = vec3.create();
@@ -72,13 +80,21 @@ export class CameraState {
             sinPhiRadius * Math.cos(this._theta)
         )
         // camera position relative to the world
+        const x = this._player.position.cur.x + sphericalPositionOfPlayerFromCamera[0];
+        const z = this._player.position.cur.z + sphericalPositionOfPlayerFromCamera[2];
+        const y = this._player.position.cur.y + sphericalPositionOfPlayerFromCamera[1];
+
+        const cameraHeight = this._terrains.getHeightAt(vec2.fromValues(
+            x,
+            z
+        ));
+
+        const CameraOverGroundHeight = cameraHeight === undefined ? y : Math.max(y, cameraHeight + this._verOffset / 10);
         this._position = vec3.fromValues(
-            this._player.position.cur.x + sphericalPositionOfPlayerFromCamera[0],
-            this._player.position.cur.y + sphericalPositionOfPlayerFromCamera[1],
-            this._player.position.cur.z + sphericalPositionOfPlayerFromCamera[2],
+            x,
+            CameraOverGroundHeight,
+            z,
         );
-        // rotation calculation
-        // get target player top 
         const target = vec3.fromValues(
             this._player.position.cur.x,
             this._player.position.cur.y + this._verOffset,
@@ -92,18 +108,7 @@ export class CameraState {
 
 
 
-
-
-
-
-
     }
-
-
-
-
-
-
 
 
 }

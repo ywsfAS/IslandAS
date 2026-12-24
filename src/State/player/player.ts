@@ -2,9 +2,8 @@ import type { PlayerOptions, Position } from './types';
 import { DEFAULT_PLAYER_OPTIONS, PLAYER_CAPSULE_LENGTH, PLAYER_RADIUS, easeTowards, PLAYER_ROTATION_SPEED } from './default';
 import { State } from '../state';
 import type { Controls } from '../controls/controls';
-import type { Time } from '../time';
+import type { Time } from '../Time';
 import { vec2 } from 'gl-matrix';
-import { grayscale } from 'three/tsl';
 
 
 export class PlayerState {
