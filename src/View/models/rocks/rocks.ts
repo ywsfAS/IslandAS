@@ -9,6 +9,7 @@ import {
     Vector3,
     type Mesh,
 } from 'three';
+import RAPIER from '@dimforge/rapier3d-compat';
 import { Model } from '../model';
 import { DEFAULT_ROCKS_MODEL_OPTIONS, DEFAULT_ROCKS_OPTIONS } from './default';
 import type { RocksOptions } from './types';
@@ -21,6 +22,11 @@ export class Rocks extends Model {
     private readonly _maxScale: number;
     private _mesh?: InstancedMesh;
     private _meshMatrix = new Matrix4();
+    private readonly _rockBounds = new Box3();
+    private readonly _collisionCenter = new Vector3();
+    private readonly _collisionSize = new Vector3();
+    private readonly _up = new Vector3(0, 1, 0);
+    private _physicsBody?: RAPIER.RigidBody;
     private _applied = 0;
 
     private readonly _onReady = () => this.onData();
@@ -74,6 +80,7 @@ export class Rocks extends Model {
             -modelBounds.min.y,
             -center.z,
         ));
+        this._rockBounds.copy(bounds).applyMatrix4(this._meshMatrix);
         this._mesh = new InstancedMesh(
             sourceMesh.geometry,
             sourceMesh.material,
@@ -82,25 +89,58 @@ export class Rocks extends Model {
         this._mesh.count = 0;
         this._mesh.frustumCulled = false;
         this._scene.add(this._mesh);
+        this._physicsBody = State.getInstance().physics.world.createRigidBody(
+            RAPIER.RigidBodyDesc.fixed(),
+        );
         this.onData();
     }
 
     private onData(): void {
         const mesh = this._mesh;
-        if (!mesh) return;
+        const body = this._physicsBody;
+        if (!mesh || !body) return;
 
         const dummy = new Object3D();
         const positions = this._state.positions;
         const count = this._state.count;
+        const world = State.getInstance().physics.world;
+        const boundsSize = this._rockBounds.getSize(this._collisionSize);
 
         for (let i = this._applied; i < count; i++) {
-            dummy.position.set(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
-            dummy.rotation.y = Math.random() * Math.PI * 2;
-            dummy.scale.setScalar(
-                this._minScale + Math.random() * (this._maxScale - this._minScale),
+            const position = new Vector3(
+                positions[i * 3],
+                positions[i * 3 + 1],
+                positions[i * 3 + 2],
             );
+            const rotation = Math.random() * Math.PI * 2;
+            const scale = this._minScale + Math.random() * (this._maxScale - this._minScale);
+
+            dummy.position.copy(position);
+            dummy.rotation.y = rotation;
+            dummy.scale.setScalar(scale);
             dummy.updateMatrix();
             mesh.setMatrixAt(i, dummy.matrix.clone().multiply(this._meshMatrix));
+
+            const collisionCenter = this._rockBounds.getCenter(this._collisionCenter)
+                .multiplyScalar(scale)
+                .applyAxisAngle(this._up, rotation);
+            const collider = RAPIER.ColliderDesc.cuboid(
+                Math.max(boundsSize.x * scale * 0.5, 0.1),
+                Math.max(boundsSize.y * scale * 0.5, 0.1),
+                Math.max(boundsSize.z * scale * 0.5, 0.1),
+            )
+                .setTranslation(
+                    position.x + collisionCenter.x,
+                    position.y + collisionCenter.y,
+                    position.z + collisionCenter.z,
+                )
+                .setRotation(new RAPIER.Quaternion(
+                    0,
+                    Math.sin(rotation * 0.5),
+                    0,
+                    Math.cos(rotation * 0.5),
+                ));
+            world.createCollider(collider, body);
         }
 
         this._applied = count;
