@@ -106,54 +106,50 @@ export class IntroZone extends Zone {
         ];
 
         this._models = [
-            new Floor({ position: positionAt(0, 30) }),
-            new TentCanvas({ position: positionAt(0, 30) }),
-            new BenchShort({ position: positionAt(0, 20), rotation: new THREE.Euler(0, Math.PI, 0) }),
+            //new Floor({ position: positionAt(0, 30) }),
+            //new TentCanvas({ position: positionAt(0, 30) }),
+            //new BenchShort({ position: positionAt(0, 20), rotation: new THREE.Euler(0, Math.PI, 0) }),
 
-            new Bedroll({ position: positionAt(-20, 0, 10), rotation: new THREE.Euler(0, Math.PI, 0) }),
-            new BedrollPacked({ position: positionAt(-20, 8) }),
+            //new Bedroll({ position: positionAt(-20, 0, 10), rotation: new THREE.Euler(0, Math.PI, 0) }),
+            //new BedrollPacked({ position: positionAt(-20, 8) }),
 
             // campfire at the center of the zone
             new CampfirePit({ position: positionAt(0, 0) }),
             new Fire({ position: positionAt(0, 0, 10) }),
             new CampfireStand({ position: positionAt(0, 0) }),
 
-            // tree logs around the campfire small / normal ones
-            new TreeLog({ position: positionAt(10, 0) }, "small"),
-            new TreeLog({ position: positionAt(-10, 0) }, "small"),
-
-            new TreeLog({ position: positionAt(5, 5), scale: new THREE.Vector3(6, 6, 6), rotation: new THREE.Euler(0, -Math.PI / 4) }, "small"),
-            new TreeLog({ position: positionAt(-5, -5), scale: new THREE.Vector3(6, 6, 6), rotation: new THREE.Euler(0, Math.PI / 4) }, "small"),
-            new TreeLog({ position: positionAt(5, -5), scale: new THREE.Vector3(6, 6, 6), rotation: new THREE.Euler(0, -Math.PI / 4) }, "small"),
-            new TreeLog({ position: positionAt(-5, 5), scale: new THREE.Vector3(6, 6, 6), rotation: new THREE.Euler(0, Math.PI / 4) }, "small"),
-
-            new TreeLog({ position: positionAt(0, 10), rotation: new THREE.Euler(0, Math.PI / 2, 0) }, "small"),
-            new TreeLog({ position: positionAt(0, -10), rotation: new THREE.Euler(0, Math.PI / 2, 0) }, "small"),
+            // Reuse one tree-log mesh for the four campfire logs.
+            new TreeLog([
+                { position: positionAt(10, 0) },
+                { position: positionAt(-10, 0) },
+                { position: positionAt(0, 10), rotation: new THREE.Euler(0, Math.PI / 2, 0) },
+                { position: positionAt(0, -10), rotation: new THREE.Euler(0, Math.PI / 2, 0) },
+            ], "small"),
 
             // barrel 
-            new Barrel({ position: positionAt(10, 22) }),
-            new BarrelOpen({ position: positionAt(10, 15) }),
-            new Bucket({ position: positionAt(10, 8) }),
+            //new Barrel({ position: positionAt(10, 22) }),
+            //new BarrelOpen({ position: positionAt(10, 15) }),
+            //new Bucket({ position: positionAt(10, 8) }),
             new Chest({ position: positionAt(0, -30) }),
-            new Bottle({ position: positionAt(0, -20) }, "small"),
-            new Bottle({ position: positionAt(2, -20) }, "large"),
+            //new Bottle({ position: positionAt(0, -20) }, "small"),
+            //new Bottle({ position: positionAt(2, -20) }, "large"),
 
             // tools
-            new ToolAxe({ position: positionAt(11.5, 0), rotation: new THREE.Euler(-Math.PI / 4, Math.PI / 2, 0) }),
-            new ToolAxeUpgraded({ position: positionAt(-11.5, 0), rotation: new THREE.Euler(Math.PI / 4, Math.PI / 2, -Math.PI / 4) }),
+            //new ToolAxe({ position: positionAt(11.5, 0), rotation: new THREE.Euler(-Math.PI / 4, Math.PI / 2, 0) }),
+            //new ToolAxeUpgraded({ position: positionAt(-11.5, 0), rotation: new THREE.Euler(Math.PI / 4, Math.PI / 2, -Math.PI / 4) }),
 
-            new ToolPickaxe({ position: positionAt(0, 11.5) }),
-            new ToolPickaxeUpgraded({ position: positionAt(0, -11.5) }),
+            //new ToolPickaxe({ position: positionAt(0, 11.5) }),
+            //new ToolPickaxeUpgraded({ position: positionAt(0, -11.5) }),
 
             // workbenches
-            new Workbench({ position: positionAt(20, 0) }),
-            new WorkbenchAnvil({ position: positionAt(20, 8) }),
-            new WorkbenchGrind({ position: positionAt(20, 16) }),
+            //new Workbench({ position: positionAt(20, 0) }),
+            //new WorkbenchAnvil({ position: positionAt(20, 8) }),
+            //new WorkbenchGrind({ position: positionAt(20, 16) }),
 
             new Box({ position: positionAt(20, -8), rotation: new THREE.Euler(0, Math.PI / 2, 0) }),
             new Box({ position: positionAt(24, -8) }, "normal", "open"),
             new Box({ position: positionAt(14, -12) }, "small", "open"),
-            new Planks({ position: positionAt(30, -16) }),
+            //new Planks({ position: positionAt(30, -16) }),
 
         ];
     }

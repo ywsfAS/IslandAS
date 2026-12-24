@@ -6,3 +6,5 @@ export interface ModelOptions {
     rotation: THREE.Euler;
     scale: THREE.Vector3;
 }
+
+export type ModelInstanceOptions = Partial<Pick<ModelOptions, 'position' | 'rotation' | 'scale'>>;

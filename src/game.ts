@@ -6,21 +6,28 @@ export class Game {
 
     private readonly _view: View;
     private readonly _state: State;
-    private readonly _stats: Stats
+    private _stats!: Stats;
 
     constructor() {
 
         this._view = View.getInstance();
         this._state = State.getInstance();
-        this._stats = new Stats();
-        this._stats.showPanel(0);
-        document.body.appendChild(this._stats.dom);
-
 
         this.update = this.update.bind(this);
         this.resize = this.resize.bind(this);
 
         window.addEventListener('resize', this.resize);
+
+        if (import.meta.env.DEV) {
+            this.setStats();
+        }
+
+
+    }
+    private setStats(): void {
+        this._stats = new Stats();
+        this._stats.showPanel(0);
+        document.body.appendChild(this._stats.dom);
     }
 
     get view() {

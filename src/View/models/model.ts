@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { View } from '../view';
-import type { ModelOptions } from './types';
+import type { ModelInstanceOptions, ModelOptions } from './types';
 import type { TerrainsState } from '../../state/terrains/terrains';
 import { vec2 } from 'gl-matrix';
 import { State } from '../../state/state';
@@ -22,6 +22,7 @@ export abstract class Model {
     protected constructor(
         defaults: ModelOptions,
         options: Partial<Omit<ModelOptions, 'asset'>> = {},
+        instances?: readonly ModelInstanceOptions[],
     ) {
         this._scene = View.getInstance().scene;
         this._options = {
@@ -35,15 +36,20 @@ export abstract class Model {
         const state = State.getInstance();
         this._terrains = state.Terrains;
 
-        this.load().catch((error: unknown) => {
+        this.load(instances).catch((error: unknown) => {
             console.error(`Failed to load model: ${this._options.asset}`, error);
         });
     }
 
-    private async load(): Promise<void> {
+    private async load(instances?: readonly ModelInstanceOptions[]): Promise<void> {
         const gltf = await new GLTFLoader().loadAsync(this._options.asset);
         const model = gltf.scene;
         const anim = gltf.animations;
+
+        if (instances !== undefined) {
+            this.addInstancedModel(model, anim, instances);
+            return;
+        }
 
         const position = vec2.fromValues(this._options.position.x, this._options.position.z);
         const placeOnTerrain = (state: TerrainState) => {
@@ -97,6 +103,141 @@ export abstract class Model {
         this.addToScene();
         this.onLoad();
     }
+
+    private addInstancedModel(
+        model: THREE.Group,
+        animations: THREE.AnimationClip[],
+        instanceOptions: readonly ModelInstanceOptions[],
+    ): void {
+        if (instanceOptions.length === 0) {
+            throw new RangeError('Instanced models require at least one instance.');
+        }
+        if (animations.length > 0) {
+            throw new Error('Instanced models do not support animated assets.');
+        }
+
+        model.updateMatrixWorld(true);
+
+        const instances = instanceOptions.map(options => ({
+            position: options.position?.clone() ?? this._options.position.clone(),
+            rotation: options.rotation?.clone() ?? this._options.rotation.clone(),
+            scale: options.scale?.clone() ?? this._options.scale.clone(),
+        }));
+        const group = new THREE.Group();
+        const sourceMeshes: THREE.Mesh[] = [];
+
+        model.traverse(object => {
+            if (object instanceof THREE.SkinnedMesh) {
+                throw new Error('Instanced models do not support skinned meshes.');
+            }
+            if (!(object instanceof THREE.Mesh)) return;
+
+            this.setMeshMaterial(object);
+            const materials = Array.isArray(object.material)
+                ? object.material
+                : [object.material];
+            for (const material of materials) {
+                material.fog = true;
+            }
+            sourceMeshes.push(object);
+        });
+
+        if (sourceMeshes.length === 0) {
+            throw new Error('Instanced model asset contains no meshes.');
+        }
+
+        for (const sourceMesh of sourceMeshes) {
+            const sourceMatrix = sourceMesh.matrixWorld.clone();
+            const mesh = new THREE.InstancedMesh(
+                sourceMesh.geometry,
+                sourceMesh.material,
+                instances.length,
+            );
+            mesh.name = sourceMesh.name;
+            mesh.castShadow = sourceMesh.castShadow;
+            mesh.receiveShadow = sourceMesh.receiveShadow;
+            mesh.renderOrder = sourceMesh.renderOrder;
+
+            for (let index = 0; index < instances.length; index++) {
+                this.setInstanceMatrix(mesh, index, instances[index], sourceMatrix);
+            }
+            mesh.instanceMatrix.needsUpdate = true;
+            mesh.computeBoundingSphere();
+
+            group.add(mesh);
+            this.registerTerrainPlacement(mesh, instances, sourceMatrix);
+        }
+
+        this._group = group;
+        this._animations = animations;
+        this.addToScene();
+    }
+
+    private setInstanceMatrix(
+        mesh: THREE.InstancedMesh,
+        index: number,
+        instance: Required<ModelInstanceOptions>,
+        sourceMatrix: THREE.Matrix4,
+        terrainHeight = 0,
+    ): void {
+        const position = instance.position.clone();
+        position.y += terrainHeight;
+
+        const matrix = new THREE.Matrix4()
+            .compose(
+                position,
+                new THREE.Quaternion().setFromEuler(instance.rotation),
+                instance.scale,
+            )
+            .multiply(sourceMatrix);
+
+        mesh.setMatrixAt(index, matrix);
+    }
+
+    private registerTerrainPlacement(
+        mesh: THREE.InstancedMesh,
+        instances: readonly Required<ModelInstanceOptions>[],
+        sourceMatrix: THREE.Matrix4,
+    ): void {
+        const updateForTerrain = (terrain: TerrainState) => {
+            const matchingInstances = instances
+                .map((instance, index) => ({ instance, index }))
+                .filter(({ instance }) => terrain.contains(vec2.fromValues(
+                    instance.position.x,
+                    instance.position.z,
+                )));
+
+            if (matchingInstances.length === 0) return;
+
+            const placeInstances = () => {
+                let changed = false;
+                for (const { instance, index } of matchingInstances) {
+                    const position = vec2.fromValues(instance.position.x, instance.position.z);
+                    const height = terrain.getHeight(position);
+                    if (height === undefined) continue;
+
+                    this.setInstanceMatrix(mesh, index, instance, sourceMatrix, height);
+                    changed = true;
+                }
+
+                if (!changed) return;
+                mesh.instanceMatrix.needsUpdate = true;
+                mesh.computeBoundingSphere();
+            };
+
+            if (terrain.isReady) {
+                placeInstances();
+            } else {
+                terrain.events.once('ready', placeInstances);
+            }
+        };
+
+        this._terrains.events.on('create', updateForTerrain);
+        for (const terrain of this._terrains.terrains.values()) {
+            updateForTerrain(terrain);
+        }
+    }
+
     protected addToScene(): void {
         this._scene.add(this._group);
         this.onLoad();

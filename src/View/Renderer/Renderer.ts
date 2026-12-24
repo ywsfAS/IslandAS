@@ -47,6 +47,26 @@ export class Renderer {
     }
     public update(): void {
         this._renderer.render(this._scene, this._camera.instance);
+
+        // dev section only
+        if (!import.meta.env.DEV) return;
+        this.logInfo();
+    }
+    private logInfo(): void {
+        const { render, memory, programs } = this._renderer.info;
+        console.log('Three.js renderer info', {
+            render: {
+                calls: render.calls,
+                triangles: render.triangles,
+                points: render.points,
+                lines: render.lines,
+            },
+            memory: {
+                geometries: memory.geometries,
+                textures: memory.textures,
+            },
+            programs: programs?.length ?? 0,
+        });
     }
     public resize(): void {
         this._renderer.setPixelRatio(this._viewport.pixelRatio);
