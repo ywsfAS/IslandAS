@@ -6,6 +6,7 @@ import type { TerrainsState } from '../../state/terrains/terrains';
 import { vec2 } from 'gl-matrix';
 import { State } from '../../state/state';
 import type { TerrainState } from '../../state/terrain/terrain';
+import { PhysicsActor, type PhysicsBodyMode } from '../physics/physicsActor';
 
 export abstract class Model {
     protected readonly _scene: THREE.Scene;
@@ -14,6 +15,8 @@ export abstract class Model {
     protected _animations: THREE.AnimationClip[];
 
     protected readonly _terrains: TerrainsState;
+    private _physicsActor?: PhysicsActor;
+    private _physicsMode?: PhysicsBodyMode;
     protected readonly _introTexture = new THREE.TextureLoader().load("/textures/colormap.png", (texture) => {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.flipY = false;
@@ -51,6 +54,7 @@ export abstract class Model {
             return;
         }
 
+        model.position.copy(this._options.position);
         const position = vec2.fromValues(this._options.position.x, this._options.position.z);
         const placeOnTerrain = (state: TerrainState) => {
             if (!state.contains(position)) return;
@@ -64,6 +68,7 @@ export abstract class Model {
                 height,
                 this._options.position.z
             );
+            this._physicsActor?.syncFromObject();
         };
 
         const handleTerrain = (state: TerrainState) => {
@@ -240,14 +245,30 @@ export abstract class Model {
 
     protected addToScene(): void {
         this._scene.add(this._group);
+        this.createPhysicsActor();
         this.onLoad();
+    }
+
+    public enablePhysics(mode: PhysicsBodyMode): void {
+        if (this._physicsMode && this._physicsMode !== mode) {
+            throw new Error('A model physics mode cannot be changed after it is enabled.');
+        }
+
+        this._physicsMode = mode;
+        this.createPhysicsActor();
+    }
+
+    private createPhysicsActor(): void {
+        if (!this._physicsActor && this._physicsMode && this._group) {
+            this._physicsActor = new PhysicsActor(this._group, this._physicsMode);
+        }
     }
 
     protected onLoad() {
 
     }
     public update() {
-
+        this._physicsActor?.update();
     }
 
     protected setMeshMaterial(mesh: THREE.Mesh): void {

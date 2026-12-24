@@ -46,6 +46,7 @@ export class TerrainsState {
     private readonly _terrainColliders = new Map<TerrainState, RAPIER.Collider>();
 
     private _player: PlayerState;
+    private _playerPlacedOnTerrain = false;
     private readonly _size = 200;
     private readonly _radius = 400;
     private _initialized = false;
@@ -197,7 +198,10 @@ export class TerrainsState {
         const iter = this.getIterations(precision);
         const terrain = new TerrainState({ id: chunkPosition, size: size, center: centerOfChunk, precision: precision, terrains: this });
         this._terrains.set(chunkPosition, terrain);
-        terrain.events.once('ready', () => this.createTerrainCollider(terrain));
+        terrain.events.once('ready', () => {
+            this.createTerrainCollider(terrain);
+            this.placePlayerOnTerrain(terrain);
+        });
         terrain.events.once('destroy', () => this.removeTerrainCollider(terrain));
 
 
@@ -258,6 +262,25 @@ export class TerrainsState {
             RAPIER.ColliderDesc.trimesh(positions, indices),
         );
         this._terrainColliders.set(terrain, collider);
+    }
+    private placePlayerOnTerrain(terrain: TerrainState): void {
+        if (this._playerPlacedOnTerrain) {
+            return;
+        }
+
+        const playerPosition = this._player.position.cur;
+        const point = vec2.fromValues(playerPosition.x, playerPosition.z);
+        if (!terrain.contains(point)) {
+            return;
+        }
+
+        const height = terrain.getHeight(point);
+        if (!Number.isFinite(height)) {
+            return;
+        }
+
+        this._player.placeOnTerrain(height);
+        this._playerPlacedOnTerrain = true;
     }
     private removeTerrainCollider(terrain: TerrainState): void {
         const collider = this._terrainColliders.get(terrain);

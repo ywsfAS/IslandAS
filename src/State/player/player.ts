@@ -58,6 +58,8 @@ export class PlayerState {
         this._characterController.setUp(new RAPIER.Vector3(0, 1, 0));
         this._characterController.setMaxSlopeClimbAngle(Math.PI / 4);
         this._characterController.enableSnapToGround(0.2);
+        this._characterController.setApplyImpulsesToDynamicBodies(true);
+        this._characterController.setCharacterMass(10);
 
     }
     get position() {
@@ -65,6 +67,24 @@ export class PlayerState {
     }
     get rotation() {
         return this._rotation;
+    }
+
+    public placeOnTerrain(terrainHeight: number): void {
+        if (!Number.isFinite(terrainHeight)) {
+            throw new RangeError('Player terrain height must be finite.');
+        }
+
+        const current = this._body.translation();
+        const groundOffset = PLAYER_RADIUS + PLAYER_CAPSULE_LENGTH * 0.5;
+        const translation = new RAPIER.Vector3(
+            current.x,
+            terrainHeight + groundOffset,
+            current.z,
+        );
+        this._body.setTranslation(translation, true);
+        this._position.cur.set(translation.x, translation.y, translation.z);
+        this._position.prev.copy(this._position.cur);
+        this._position.delta.set(0, 0, 0);
     }
 
     public update(deltaTime: number): void {
@@ -96,7 +116,7 @@ export class PlayerState {
         ));
 
         let groundY = 0;
-        if (terrainHeight !== undefined) {
+        if (terrainHeight !== undefined && Number.isFinite(terrainHeight)) {
             const groundOffset = PLAYER_RADIUS + PLAYER_CAPSULE_LENGTH * 0.5;
             groundY = groundOffset + terrainHeight;
             targetY = easeTowards(

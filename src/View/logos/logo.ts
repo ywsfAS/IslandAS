@@ -10,6 +10,7 @@ import { vec2 } from 'gl-matrix';
 import type { TerrainsState } from '../../state/terrains/terrains';
 import { State } from '../../state/state';
 import type { AudioManager } from '../../state/audio/audioManager';
+import { PhysicsActor, type PhysicsBodyMode } from '../physics/physicsActor';
 
 export abstract class Logo {
     protected readonly _scene: THREE.Scene;
@@ -20,6 +21,9 @@ export abstract class Logo {
     protected _hoverCard?: LogoHoverCard;
     protected readonly _terrains: TerrainsState;
     protected readonly _audio: AudioManager;
+    private _physicsMode?: PhysicsBodyMode;
+    private _physicsActor?: PhysicsActor;
+    private _group?: THREE.Group;
 
     protected constructor(
         defaults: LogoOptions,
@@ -116,7 +120,9 @@ export abstract class Logo {
                 height + size / 2,
                 this._options.position.z
             );
+            this._group = group;
             this._scene.add(group);
+            this.createPhysicsActor();
 
             const cardPosition = new THREE.Vector3(
                 this._options.position.x,
@@ -163,11 +169,28 @@ export abstract class Logo {
     }
 
     public update(): void {
+        this._physicsActor?.update();
+
         for (const material of this._materials) {
             material.uniforms.uLightDirection.value = this._sun.lightDirection;
             material.uniforms.uSunColor.value = this._sun.color;
             material.uniforms.uSunIntensity.value = this._sun.intensity;
             material.uniforms.uCameraPosition.value.copy(this._camera.position);
+        }
+    }
+
+    public enablePhysics(mode: PhysicsBodyMode): void {
+        if (this._physicsMode && this._physicsMode !== mode) {
+            throw new Error('A logo physics mode cannot be changed after it is enabled.');
+        }
+
+        this._physicsMode = mode;
+        this.createPhysicsActor();
+    }
+
+    private createPhysicsActor(): void {
+        if (!this._physicsActor && this._physicsMode && this._group) {
+            this._physicsActor = new PhysicsActor(this._group, this._physicsMode);
         }
     }
 

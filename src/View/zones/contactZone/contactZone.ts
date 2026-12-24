@@ -20,6 +20,7 @@ import { Wreath } from "../../models/contact/wreath/wreath";
 import { Mailbox } from "../../models/contact/mailbox/mailbox";
 import { EMAIL_OPTIONS } from './default';
 import * as THREE from 'three';
+import type { PhysicsBodyMode } from '../../physics/physicsActor';
 
 export class ContactZone extends Zone {
     private readonly _logos: Logo[];
@@ -29,6 +30,13 @@ export class ContactZone extends Zone {
         super(state, options);
 
         const positionAt = (offsetX: number, offsetZ: number, offsetY?: number) => setPosition(state.center, offsetX, offsetZ, offsetY);
+        const enablePhysics = <T extends { enablePhysics(mode: PhysicsBodyMode): void }>(
+            object: T,
+            mode: PhysicsBodyMode,
+        ): T => {
+            object.enablePhysics(mode);
+            return object;
+        };
 
         const sayHello = () => {
             console.log("eeeee");
@@ -58,18 +66,18 @@ export class ContactZone extends Zone {
         ];
 
         this._models = [
-            new Bench({ position: positionAt(5, 0), rotation: new THREE.Euler(0, 3 * Math.PI / 2, 0) }),
-            new Lantern({ position: positionAt(5, -8) }),
-            new PresentCube({ position: positionAt(0, 4) }),
-            new PresentRectangle({ position: positionAt(0, -4) }),
-            new Wreath({ position: positionAt(-1, 0), rotation: new THREE.Euler(0, Math.PI / 2, 0) }),
-            new Mailbox({ position: positionAt(5, 8), rotation: new THREE.Euler(0, 3 * Math.PI / 2, 0) }),
+            enablePhysics(new Bench({ position: positionAt(5, 0), rotation: new THREE.Euler(0, 3 * Math.PI / 2, 0) }), 'dynamic'),
+            enablePhysics(new Lantern({ position: positionAt(5, -8) }), 'fixed'),
+            enablePhysics(new PresentCube({ position: positionAt(0, 4) }), 'dynamic'),
+            enablePhysics(new PresentRectangle({ position: positionAt(0, -4) }), 'dynamic'),
+            enablePhysics(new Wreath({ position: positionAt(-1, 0), rotation: new THREE.Euler(0, Math.PI / 2, 0) }), 'dynamic'),
+            enablePhysics(new Mailbox({ position: positionAt(5, 8), rotation: new THREE.Euler(0, 3 * Math.PI / 2, 0) }), 'fixed'),
         ];
 
         this._logos = [
-            new Github({ position: positionAt(-8, 0) }),
-            new Linkedin({ position: positionAt(-8, -8) }),
-            new TypeScriptLogo({ position: positionAt(-8, 8) }),
+            enablePhysics(new Github({ position: positionAt(-8, 0) }), 'dynamic'),
+            enablePhysics(new Linkedin({ position: positionAt(-8, -8) }), 'dynamic'),
+            enablePhysics(new TypeScriptLogo({ position: positionAt(-8, 8) }), 'dynamic'),
         ];
     }
 

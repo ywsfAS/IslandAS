@@ -6,6 +6,8 @@ import { View } from "../view";
 import diffuseFence from "../../../public/textures/wood/wood-diffuse.jpg";
 import normalFence from "../../../public/textures/wood/wood-normal.jpg";
 import aoFence from "../../../public/textures/wood/wood-ao.jpg";
+import RAPIER from '@dimforge/rapier3d-compat';
+import { State } from "../../state/state";
 
 export class Fence {
 
@@ -21,6 +23,7 @@ export class Fence {
     private readonly _state: FenceState;
     private readonly _dummy = new THREE.Object3D();
     private readonly _scene: THREE.Scene;
+    private _physicsBody?: RAPIER.RigidBody;
 
     constructor(state: FenceState, options: Partial<FenceOptions> = {}) {
         const view = View.getInstance();
@@ -81,6 +84,11 @@ export class Fence {
     }
 
     private build = () => {
+        const world = State.getInstance().physics.world;
+        if (this._physicsBody) {
+            world.removeRigidBody(this._physicsBody);
+            this._physicsBody = undefined;
+        }
         this._group.clear();
 
         const positions = this._state.positions;
@@ -88,6 +96,7 @@ export class Fence {
 
         if (rows === 0) return;
 
+        this._physicsBody = world.createRigidBody(RAPIER.RigidBodyDesc.fixed());
         const postCount = rows * 2;
         const railCount = Math.max(0, rows - 1) * 2;
 
@@ -129,6 +138,14 @@ export class Fence {
                 this._dummy.updateMatrix();
 
                 posts.setMatrixAt(postIndex++, this._dummy.matrix);
+                world.createCollider(
+                    RAPIER.ColliderDesc.cuboid(
+                        this._options.postWidth * 0.5,
+                        this._options.postHeight * 0.5,
+                        this._options.postDepth * 0.5,
+                    ).setTranslation(start.x, start.y + 2, start.z),
+                    this._physicsBody,
+                );
 
                 // there is no post to connect to
                 if (i === 0) continue;
@@ -147,22 +164,25 @@ export class Fence {
                 if (length === 0) continue;
 
                 // first rail transform matrix 
+                const railRotation = Math.atan2(-direction.z, direction.x);
                 this._dummy.position.copy(start).add(end).multiplyScalar(0.5);
                 this._dummy.position.y += 0.6;
                 this._dummy.quaternion.setFromAxisAngle(
                     this._up,
-                    Math.atan2(-direction.z, direction.x),
+                    railRotation,
                 );
                 this._dummy.scale.set(length, 1, 1);
                 this._dummy.updateMatrix();
 
                 rails.setMatrixAt(railIndex++, this._dummy.matrix);
+                this.createRailCollider(world, this._dummy.position, length, railRotation);
 
                 // second rail transform matrix 
                 this._dummy.position.y += 1.6;
                 this._dummy.updateMatrix();
 
                 rails.setMatrixAt(railIndex++, this._dummy.matrix);
+                this.createRailCollider(world, this._dummy.position, length, railRotation);
             }
         }
 
@@ -178,10 +198,36 @@ export class Fence {
 
     public destroy() {
         this._state.events.off("ready", this.build);
+        if (this._physicsBody) {
+            State.getInstance().physics.world.removeRigidBody(this._physicsBody);
+            this._physicsBody = undefined;
+        }
 
         this._group.clear();
         this._postGeometry.dispose();
         this._railGeometry.dispose();
         this._material.dispose();
+    }
+
+    private createRailCollider(
+        world: RAPIER.World,
+        position: THREE.Vector3,
+        length: number,
+        rotation: number,
+    ): void {
+        const collider = RAPIER.ColliderDesc.cuboid(
+            this._options.railWidth * length * 0.5,
+            this._options.railHeight * 0.5,
+            this._options.railDepth * 0.5,
+        )
+            .setTranslation(position.x, position.y + 0.5, position.z)
+            .setRotation(new RAPIER.Quaternion(
+                0,
+                Math.sin(rotation * 0.5),
+                0,
+                Math.cos(rotation * 0.5),
+            ));
+
+        world.createCollider(collider, this._physicsBody);
     }
 }

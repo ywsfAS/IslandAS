@@ -18,17 +18,19 @@ export function getTerrainHeight(point: vec2, { size, subdivisions, center, posi
     const relativeZ = point[1] - center[1] + halfSize;
 
     // referx to index of points or cell
-    const XIndexA = Math.floor(relativeX / segmentSize);
-    const ZIndexA = Math.floor(relativeZ / segmentSize);
+    const gridX = Math.min(Math.max(relativeX / segmentSize, 0), subdivisions);
+    const gridZ = Math.min(Math.max(relativeZ / segmentSize, 0), subdivisions);
+    const XIndexA = Math.min(Math.floor(gridX), subdivisions - 1);
+    const ZIndexA = Math.min(Math.floor(gridZ), subdivisions - 1);
 
     const XIndexC = XIndexA + 1;
     const ZIndexC = ZIndexA + 1;
 
-    const ratioX = (relativeX / segmentSize) % 1;
-    const ratioZ = (relativeZ / segmentSize) % 1;
+    const ratioX = gridX - XIndexA;
+    const ratioZ = gridZ - ZIndexA;
 
     const XIndexB = ratioX < ratioZ ? XIndexA : XIndexA + 1;
-    const ZIndexB = ratioX > ratioZ ? ZIndexA + 1 : ZIndexA;
+    const ZIndexB = ratioX < ratioZ ? ZIndexA + 1 : ZIndexA;
 
     const indexPosA = (ZIndexA * segments + XIndexA) * 3;
     const indexPosB = (ZIndexB * segments + XIndexB) * 3;
