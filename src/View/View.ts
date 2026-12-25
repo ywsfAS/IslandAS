@@ -22,6 +22,8 @@ import { Bush } from './bush/bush';
 import { Tree } from './models/tree/tree';
 import { Cards } from './cards/cards';
 import { Ribbon } from './ribbon/ribbon';
+import { Weather } from './weather/weather';
+import { DEFAULT_CLEAR_WEATHER_OPTIONS } from './weather/types/clear/default';
 export class View {
 
     private static instance: View;
@@ -37,6 +39,7 @@ export class View {
     private readonly _sun: Sun;
     private readonly _water: Water;
     private readonly _sky: Sky;
+    private readonly _weather: Weather;
     private readonly _stand: Stand;
     private readonly _menu: ControlsMenu;
     private readonly _rocks: Rocks;
@@ -60,7 +63,11 @@ export class View {
         View.instance = this;
 
         this._scene = new THREE.Scene();
-        this._scene.fog = new THREE.Fog(0xeaf0f2, 200, 400);
+        this._scene.fog = new THREE.Fog(
+            DEFAULT_CLEAR_WEATHER_OPTIONS.fogColor,
+            DEFAULT_CLEAR_WEATHER_OPTIONS.fogNear,
+            DEFAULT_CLEAR_WEATHER_OPTIONS.fogFar
+        );
         this._camera = new Camera();
         this._renderer = new Renderer();
         this._cssRenderer = new cssRenderer();
@@ -71,6 +78,7 @@ export class View {
 
         this._raycaster = new Raycaster();
         this._sky = new Sky(this._scene, this._camera.instance, this._sun);
+        this._weather = new Weather(this._scene, this._camera.instance, this._sky);
         this._grass = new Grass();
         this._stand = new Stand();
         this._menu = new ControlsMenu();
@@ -138,6 +146,7 @@ export class View {
         this._camera.update();
         this._stand.update();
         this._sky.update();
+        this._weather.update();
         this._text.update();
         this._rocks.update();
         this._raycaster.update();

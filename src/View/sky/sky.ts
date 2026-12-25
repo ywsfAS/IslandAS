@@ -77,4 +77,9 @@ export class Sky {
         this._starsMaterial.uniforms.uStarBrightness.value =
             1 - THREE.MathUtils.smoothstep(this._sun.lightDirection.y, -0.12, 0.18) + 0.1;
     }
+
+    public setWeatherTint(tint: THREE.ColorRepresentation, strength: number): void {
+        this._material.uniforms.uWeatherTint.value.set(tint);
+        this._material.uniforms.uWeatherStrength.value = strength;
+    }
 }

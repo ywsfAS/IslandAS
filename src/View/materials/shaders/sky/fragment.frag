@@ -1,4 +1,6 @@
 uniform vec3 uSunDirection;
+uniform vec3 uWeatherTint;
+uniform float uWeatherStrength;
 
 varying vec3 vSkyDirection;
 
@@ -36,6 +38,7 @@ void main()
     float sunAlignment = max(dot(skyDirection, normalize(uSunDirection)), 0.0);
     float sunGlow = pow(sunAlignment, 10.0) * (0.18 + twilight * 0.55);
     skyColor += mix(vec3(0.34, 0.52, 1.0), vec3(1.0, 0.34, 0.12), twilight) * sunGlow;
+    skyColor = mix(skyColor, skyColor * uWeatherTint, uWeatherStrength);
 
     gl_FragColor = vec4(skyColor, 1.0);
 }
