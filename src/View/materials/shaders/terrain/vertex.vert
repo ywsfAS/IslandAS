@@ -1,4 +1,3 @@
-uniform vec3 uPlayerPosition;
 uniform vec3 uDirectionLight;
 uniform vec3 uSunColor;
 uniform float uSunIntensity;
@@ -9,7 +8,6 @@ uniform float uFresnelOffset;
 varying vec3 vColor;
 
 #include <fog_pars_vertex>
-#include "../utilities/grassAttenuation.glsl";
 #include "../utilities/getSunReflection.glsl";
 
 void main(){
@@ -21,13 +19,8 @@ void main(){
 
     vec3 lightDirection = normalize(uDirectionLight);
     vec3 worldNormal = normalize(mat3(modelMatrix[0].xyz,modelMatrix[1].xyz,modelMatrix[2].xyz) * normal);
-    float slope = 1.0 - max(dot(vec3(0.0, 1.0, 0.0), worldNormal), 0.0);
-
     vec3 defaultColor = vec3(0.52, 0.65, 0.26) /1.2;
-    vec3 shadedColor  = defaultColor / 3.2;
-    float grassAtt = grassAttenuation(modelPosition.xz)
-                   * (1.0 - smoothstep(0.4, 0.5, slope));
-    vec3 color = mix(defaultColor, shadedColor, grassAtt);
+    vec3 color = defaultColor;
 
 
     vec3 sunDir = normalize(uDirectionLight);

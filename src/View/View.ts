@@ -141,7 +141,6 @@ export class View {
         this._sun.update();
         this._bushes.update();
         this._tree.update();
-        this._terrains.update();
         this._player.update();
         this._camera.update();
         this._stand.update();

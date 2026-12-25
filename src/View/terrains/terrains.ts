@@ -5,8 +5,6 @@ import { View } from "../view";
 import { Terrain } from '../terrain/terrain';
 import createTerrainMaterial from "../materials/terrainMaterial";
 import { EventEmitter } from "events";
-import type { PlayerState } from "../../state/player/player";
-import { vec3 } from "gl-matrix";
 import { TupleMap, type ChunksPosition } from "../../state/terrains/types";
 import type { TerrainState } from "../../state/terrain/terrain";
 
@@ -20,9 +18,6 @@ export class Terrains {
 
     private readonly _terrains: TupleMap<Terrain> = new TupleMap();
 
-    private readonly _player: PlayerState;
-
-
     constructor() {
 
         const state = State.getInstance();
@@ -30,7 +25,6 @@ export class Terrains {
 
         this._state = state.Terrains;
         this._scene = view.scene;
-        this._player = state.player;
 
 
         this.setMaterial();
@@ -73,14 +67,8 @@ export class Terrains {
     }
     private setMaterial() {
         const material = createTerrainMaterial();
-        material.uniforms.uPlayerPosition.value = vec3.fromValues(0, 0, 0);
-        material.uniforms.uTime.value = 1;
         this._material = material;
 
-    }
-    public update() {
-        const position = this._player.position.cur;
-        this._material.uniforms.uPlayerPosition.value = vec3.fromValues(position.x, position.y, position.z);
     }
 
 }

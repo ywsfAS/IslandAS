@@ -10,9 +10,7 @@ export default function createTerrainMaterial(): ShaderMaterial {
 
         uniforms: {
             ...createFogUniforms(),
-            uTime: { value: null },
             uHeightMap: { value: null },
-            uPlayerPosition: { value: null },
             uDirectionLight: { value: null },
             uSunIntensity: { value: null },
             uSunColor: { value: null },
