@@ -8,5 +8,6 @@ export const DEFAULT_WORKSHOP_CONFIGS: ZoneConfig = {
     center: vec2.fromValues(-200, 0),
     radius: 50,
     transitionRadius: 25,
-    audioUrl: "/audio/screen-title.mp3"
+    audioUrl: "/audio/screen-title.mp3",
+    weather: "fog"
 }

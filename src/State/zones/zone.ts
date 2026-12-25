@@ -16,6 +16,7 @@ export abstract class ZoneState {
     protected _transitionRadius: number;
     protected _center: vec2;
     protected _audioUrl: string;
+    protected _weather: ZoneConfig["weather"];
 
     protected _blend: number = 0;
     protected _isInside: boolean = false;
@@ -34,7 +35,7 @@ export abstract class ZoneState {
         this._player = state.player;
         this._audio = state.audioManager;
 
-        const { audioUrl, title, subtitle, radius, transitionRadius, center } = DEFAULT_ZONE_CONFIGS;
+        const { audioUrl, title, subtitle, radius, transitionRadius, center, weather } = DEFAULT_ZONE_CONFIGS;
 
         this._title = options.title ?? title;
         this._subtitle = options.subtitle ?? subtitle;
@@ -42,6 +43,7 @@ export abstract class ZoneState {
         this._transitionRadius = options.transitionRadius ?? transitionRadius;
         this._center = options.center ?? center;
         this._audioUrl = options.audioUrl ?? audioUrl;
+        this._weather = options.weather ?? weather;
 
         this.registerAudio();
 
@@ -66,6 +68,9 @@ export abstract class ZoneState {
     }
     get subtitle() {
         return this._subtitle;
+    }
+    get weather() {
+        return this._weather;
     }
     get events(): EventEmitter {
         return this._events;

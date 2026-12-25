@@ -4,11 +4,13 @@ import type { ZoneState } from "./zone";
 import { ContactZoneState } from "./contactZone/contactZone";
 import { WorkShopZoneState } from "./workshopZone/workshopZone";
 import { CenterZoneState } from "./centerZone/centerZone";
+import { WeatherState } from "../weather/weather";
 
 export class ZoneManagerState {
 
     private readonly _zones: Map<number, ZoneState> = new Map();
     private readonly _events: EventEmitter = new EventEmitter();
+    private readonly _weather = new WeatherState();
     private _id: number = 0;
 
     constructor() {
@@ -22,6 +24,9 @@ export class ZoneManagerState {
 
     get events(): EventEmitter {
         return this._events;
+    }
+    get weather(): WeatherState {
+        return this._weather;
     }
     public setCenterZone() {
         const centerZone = new CenterZoneState(this._id);
@@ -54,9 +59,14 @@ export class ZoneManagerState {
 
     }
     public update() {
+        let activeZone: ZoneState | undefined;
         for (let zone of this._zones.values()) {
             zone.update();
+            if (!activeZone || zone.blend() > activeZone.blend()) {
+                activeZone = zone;
+            }
         }
+        this._weather.update(activeZone?.weather ?? "clear", activeZone?.blend() ?? 0);
     }
 
 }

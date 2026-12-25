@@ -1,11 +1,12 @@
 import { ZoneState } from "../zone";
 import { IntroTreesState } from "./introTrees/introTrees";
+import { DEFAULT_INTRO_ZONE_CONFIGS } from "./default";
 
 export class IntroZoneState extends ZoneState {
     private readonly _trees: IntroTreesState;
 
     constructor(id: number) {
-        super(id);
+        super(id, DEFAULT_INTRO_ZONE_CONFIGS);
         this._trees = new IntroTreesState({ center: this.center, radius: this.radius });
     }
 
