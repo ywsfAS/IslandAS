@@ -24,6 +24,7 @@ import { Cards } from './cards/cards';
 import { Ribbon } from './ribbon/ribbon';
 import { Weather } from './weather/weather';
 import { DEFAULT_CLEAR_WEATHER_OPTIONS } from './weather/types/clear/default';
+import { AchievementSystem } from './achievements/achievementSystem';
 export class View {
 
     private static instance: View;
@@ -53,6 +54,7 @@ export class View {
     private readonly _cards: Cards;
     private readonly _ribbons: Ribbon;
     private readonly _text: Text;
+    private readonly _achievements: AchievementSystem;
 
 
     public static getInstance(): View {
@@ -84,6 +86,7 @@ export class View {
         this._menu = new ControlsMenu();
         this._rocks = new Rocks();
         this._text = new Text();
+        this._achievements = new AchievementSystem();
         this._zoneManager = new ZoneManager();
         this._keyboard = new Keyboard();
         this._headphone = new Headphone();
@@ -133,6 +136,9 @@ export class View {
     }
     get cards() {
         return this._cards;
+    }
+    get achievements() {
+        return this._achievements;
     }
 
     public update() {

@@ -31,6 +31,16 @@ import { Fire } from "../../models/intro/fire/fire";
 import type { InteractiveCard } from "../../cards/interactiveCard";
 import { setPosition } from "../utilities";
 import { BenchShort } from "../../models/contact/benchShort/benchShort";
+import { View } from "../../view";
+import type { Achievement } from "../../achievements/types";
+
+const INTRO_ZONE_ACHIEVEMENT: Achievement = {
+    id: 'zone-journey-begins',
+    title: 'The Journey Begins',
+    description: "You discovered the island's camp and story.",
+    iconClassName: 'fa-solid fa-campground',
+    points: 10,
+};
 
 export class IntroZone extends Zone {
     private readonly _models: Model[];
@@ -155,6 +165,7 @@ export class IntroZone extends Zone {
 
     public override onEnter() {
         super.onEnter();
+        View.getInstance().achievements.unlock(INTRO_ZONE_ACHIEVEMENT);
     }
 
     public override onExit() {

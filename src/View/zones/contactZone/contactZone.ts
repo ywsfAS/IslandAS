@@ -21,6 +21,16 @@ import { Mailbox } from "../../models/contact/mailbox/mailbox";
 import { EMAIL_OPTIONS } from './default';
 import * as THREE from 'three';
 import type { PhysicsBodyMode } from '../../physics/physicsActor';
+import { View } from "../../view";
+import type { Achievement } from "../../achievements/types";
+
+const CONTACT_ZONE_ACHIEVEMENT: Achievement = {
+    id: 'zone-make-a-connection',
+    title: 'Make a Connection',
+    description: "You reached the island's meeting place.",
+    iconClassName: 'fa-solid fa-envelope',
+    points: 10,
+};
 
 export class ContactZone extends Zone {
     private readonly _logos: Logo[];
@@ -83,6 +93,7 @@ export class ContactZone extends Zone {
 
     public override onEnter() {
         super.onEnter();
+        View.getInstance().achievements.unlock(CONTACT_ZONE_ACHIEVEMENT);
     }
     public override onExit() {
         super.onExit();
