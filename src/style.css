@@ -249,3 +249,102 @@ canvas #app {
 .start-btn:active {
     transform: scale(0.97);
 }
+
+.achievement-popup {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(360px, calc(100vw - 32px));
+    padding: 14px;
+    border-radius: 8px;
+    background: white;
+    color: #263238;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+}
+
+.achievement-popup__emblem {
+    position: relative;
+    flex: 0 0 70px;
+    width: 70px;
+    height: 70px;
+}
+
+.achievement-popup__diamond {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50px;
+    height: 50px;
+    border: 10px solid black;
+    background: white;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    transform-origin: center;
+}
+
+.achievement-popup__diamond i {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: black;
+    font-size: 17px;
+    transform: rotate(45deg);
+}
+
+.achievement-popup__content {
+    min-width: 0;
+    flex: 1;
+}
+
+.achievement-popup__label {
+    color: #60717d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.achievement-popup__title {
+    margin: 3px 0 0;
+    color: #263238;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.achievement-popup__description {
+    margin-top: 3px;
+    color: #60717d;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.achievement-popup__points {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    padding: 4px 7px;
+    border-radius: 4px;
+    background: black;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.achievement-popup__points[hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .achievement-popup {
+        top: 12px;
+        right: 12px;
+        width: calc(100vw - 24px);
+    }
+}
