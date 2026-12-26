@@ -11,6 +11,7 @@ export class Headphone extends Model {
     private readonly _menu: InteractiveCard;
     constructor(options: HeadphoneOptions = {}) {
         super(DEFAULT_KEYBOARD_OPTIONS, options);
+        this.enablePhysics('fixed');
         const modelPosition = this._options.position;
         const menuPosition = new THREE.Vector3(modelPosition.x + 4, modelPosition.y + 4, modelPosition.z);
         this._menu = new IntroMenu(createIntroMenuOptions(

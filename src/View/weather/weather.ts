@@ -2,6 +2,7 @@ import type { Camera, Scene } from "three";
 import { State } from "../../state/state";
 import type { WeatherType } from "../../state/weather/types";
 import type { Sky } from "../sky/sky";
+import type { Grass } from "../grass/grass";
 import { WeatherEnvironment } from "./environment";
 import type { WeatherEffect } from "./contracts";
 import { ClearWeather } from "./types/clear/clear";
@@ -21,10 +22,11 @@ export class Weather {
     constructor(
         scene: Scene,
         camera: Camera,
-        sky: Sky
+        sky: Sky,
+        grass: Grass
     ) {
         this._state = State.getInstance();
-        const environment = new WeatherEnvironment(scene, sky);
+        const environment = new WeatherEnvironment(scene, sky, grass);
         const effectContext = { scene, camera, environment };
 
         this._effects = {

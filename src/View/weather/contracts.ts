@@ -10,6 +10,7 @@ export interface WeatherAppearance {
     fogNear: number;
     fogFar: number;
     skyTint: number;
+    grassTint: number;
 }
 
 export interface WeatherEffectContext {

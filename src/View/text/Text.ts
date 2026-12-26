@@ -7,6 +7,7 @@ import type { TerrainState } from "../../state/terrain/terrain";
 import { vec2 } from "gl-matrix";
 import type { TerrainsState } from "../../state/terrains/terrains";
 import { State } from "../../state/state";
+import { PhysicsActor } from "../physics/physicsActor";
 
 export class Text {
 
@@ -17,6 +18,7 @@ export class Text {
     private _rotation: THREE.Vector3;
     private _position: THREE.Vector3;
     private readonly _terrains: TerrainsState;
+    private _physicsActor?: PhysicsActor;
 
     private readonly _scene: THREE.Scene;
 
@@ -91,6 +93,7 @@ export class Text {
                 this._position.z
             );
             this._scene.add(text);
+            this._physicsActor = new PhysicsActor(text, 'dynamic');
             placed = true;
             return true;
         };
@@ -116,5 +119,9 @@ export class Text {
         for (const terrain of this._terrains.terrains.values()) {
             handleTerrain(terrain);
         }
+    }
+
+    public update(): void {
+        this._physicsActor?.update();
     }
 }

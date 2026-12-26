@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Sky } from "../sky/sky";
+import type { Grass } from "../grass/grass";
 import type { WeatherAppearance } from "./contracts";
 
 export class WeatherEnvironment {
@@ -9,7 +10,11 @@ export class WeatherEnvironment {
     private readonly _baseFogFar: number;
     private readonly _targetFogColor = new THREE.Color();
 
-    constructor(scene: THREE.Scene, private readonly _sky: Sky) {
+    constructor(
+        scene: THREE.Scene,
+        private readonly _sky: Sky,
+        private readonly _grass: Grass
+    ) {
         if (!(scene.fog instanceof THREE.Fog)) {
             throw new Error("Weather requires the scene to use THREE.Fog.");
         }
@@ -26,6 +31,7 @@ export class WeatherEnvironment {
         this._fog.near = THREE.MathUtils.lerp(this._baseFogNear, appearance.fogNear, strength);
         this._fog.far = THREE.MathUtils.lerp(this._baseFogFar, appearance.fogFar, strength);
         this._sky.setWeatherTint(appearance.skyTint, strength);
+        this._grass.setWeatherTint(appearance.grassTint, strength);
     }
 
 }

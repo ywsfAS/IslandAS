@@ -39,6 +39,8 @@ export class Grass {
 
     private _bladePositionRandomnessRatio: number;
     private _bladeHeightRandomnessRatio: number;
+    private readonly _weatherTint = new THREE.Color(0xffffff);
+    private _weatherStrength = 0;
 
     private readonly _time: Time;
     private readonly _scene: Scene;
@@ -110,6 +112,15 @@ export class Grass {
     }
     get chunkSize() {
         return this._chunkSize;
+    }
+
+    public setWeatherTint(tint: THREE.ColorRepresentation, strength: number): void {
+        this._weatherTint.set(tint);
+        this._weatherStrength = THREE.MathUtils.clamp(strength, 0, 1);
+        for (const { material } of this._chunks.values()) {
+            material.uniforms.uWeatherTint.value.copy(this._weatherTint);
+            material.uniforms.uWeatherStrength.value = this._weatherStrength;
+        }
     }
 
     public addExclusionArea(position: Pick<THREE.Vector3, 'x' | 'z'>, radius: number): void {
@@ -273,6 +284,8 @@ export class Grass {
         material.uniforms.uSunIntensity.value = this._sun.intensity;
         material.uniforms.uSunColor.value = this._sun.color;
         material.uniforms.uTerrainCenter.value = terrainState.center;
+        material.uniforms.uWeatherTint.value.copy(this._weatherTint);
+        material.uniforms.uWeatherStrength.value = this._weatherStrength;
 
         const mesh = new THREE.Mesh(geometry, material);
         mesh.frustumCulled = false;

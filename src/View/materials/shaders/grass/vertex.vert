@@ -3,6 +3,8 @@ uniform float uHeightMapTexelSize;
 uniform vec3 uDirectionLight;
 uniform vec3 uSunColor;
 uniform float uSunIntensity;
+uniform vec3 uWeatherTint;
+uniform float uWeatherStrength;
 uniform vec3 uPlayerPosition;
 uniform vec3 uCameraPosition;
 uniform sampler2D uHeightMap;
@@ -77,6 +79,7 @@ void main()
     float brightness = getSunReflection(terrainNormal,uDirectionLight,uSunIntensity);
 
     color2 *= brightness ;
+    color2 *= mix(vec3(1.0), uWeatherTint, uWeatherStrength);
     
     vec3 viewDir = normalize(worldPosition.xyz - cameraPosition);
     float fresnel = pow(uFresnelOffset + dot(viewDir, bladeNormal), uFresnelPower);

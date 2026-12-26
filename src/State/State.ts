@@ -41,8 +41,8 @@ export class State {
     private readonly _rocks: RocksState;
     private _mainAudioControls!: AudioControls;
     private _mainAudioPath = "/audio/exploration-joy.mp3";
-    private _mainAudioVolume = 1;
-    private _zoneAudioVolume = 1;
+    private _mainAudioVolume = 0;
+    private _zoneAudioVolume = 0;
 
     public static getInstance(): State {
         return State.instance ?? new State();

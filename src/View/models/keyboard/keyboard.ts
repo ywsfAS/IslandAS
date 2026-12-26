@@ -9,6 +9,7 @@ const KEY_CAP_MIN_TOP_Z = 1.1;
 export class Keyboard extends Model {
     constructor(options: KeyboardOptions = {}) {
         super(DEFAULT_KEYBOARD_OPTIONS, options);
+        this.enablePhysics('fixed');
     }
 
     protected override setMeshMaterial(mesh: THREE.Mesh): void {

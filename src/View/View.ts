@@ -52,6 +52,7 @@ export class View {
     private readonly _bushes: Bush;
     private readonly _cards: Cards;
     private readonly _ribbons: Ribbon;
+    private readonly _text: Text;
 
 
     public static getInstance(): View {
@@ -77,12 +78,12 @@ export class View {
 
         this._raycaster = new Raycaster();
         this._sky = new Sky(this._scene, this._camera.instance, this._sun);
-        this._weather = new Weather(this._scene, this._camera.instance, this._sky);
         this._grass = new Grass();
+        this._weather = new Weather(this._scene, this._camera.instance, this._sky, this._grass);
         this._stand = new Stand();
         this._menu = new ControlsMenu();
         this._rocks = new Rocks();
-        new Text();
+        this._text = new Text();
         this._zoneManager = new ZoneManager();
         this._keyboard = new Keyboard();
         this._headphone = new Headphone();
@@ -148,6 +149,7 @@ export class View {
         this._rocks.update();
         this._raycaster.update();
         this._zoneManager.update();
+        this._text.update();
         this._cards.update();
         this._ribbons.update();
         this._cssRenderer.update();

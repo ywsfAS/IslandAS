@@ -19,6 +19,8 @@ export default function createGrassMaterial() {
             uSunIntensity: { value: null },
             uSunColor: { value: null },
             uTerrainCenter: { value: null },
+            uWeatherTint: { value: new THREE.Color(0xffffff) },
+            uWeatherStrength: { value: 0 },
 
             uFresnelPower: { value: 1.0 },
             uFresnelOffset: { value: 0.0 }

@@ -5,6 +5,7 @@ export const DEFAULT_RAIN_WEATHER_OPTIONS: RainWeatherOptions = {
     fogNear: 100,
     fogFar: 320,
     skyTint: 0x9baebe,
+    grassTint: 0x9ba98b,
     color: 0xc6dff5,
     dropCount: 750,
     dropLength: 1.5,
