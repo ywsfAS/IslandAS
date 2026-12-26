@@ -23,7 +23,7 @@ export function createFoliageMaterial(alphaMap: Texture, color: string = '#66b33
         },
 
         alphaMap,
-        alphaTest: 0.5,
+        alphaTest: 0.25,
         color: new Color(color).convertLinearToSRGB(),
 
         flatShading: true,
