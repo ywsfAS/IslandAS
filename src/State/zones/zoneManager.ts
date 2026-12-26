@@ -5,6 +5,8 @@ import { ContactZoneState } from "./contactZone/contactZone";
 import { WorkShopZoneState } from "./workshopZone/workshopZone";
 import { CenterZoneState } from "./centerZone/centerZone";
 import { WeatherState } from "../weather/weather";
+import { MiniGamesZoneState } from "./miniGamesZone/miniGamesZone";
+import { SecretZoneState } from "./secretZone/secretZone";
 
 export class ZoneManagerState {
 
@@ -20,6 +22,8 @@ export class ZoneManagerState {
         this.setIntroZone();
         this.setContactZone();
         this.setWorkShopZone();
+        this.setMiniGamesZone();
+        this.setSecretZone();
     }
 
     get events(): EventEmitter {
@@ -57,6 +61,20 @@ export class ZoneManagerState {
         this._id++;
         this._events.emit("workshop-state-created", workShopZone);
 
+    }
+    public setMiniGamesZone() {
+        const miniGamesZone = new MiniGamesZoneState(this._id);
+        this._zones.set(this._id, miniGamesZone);
+        this._id++;
+
+        this._events.emit("mini-games-state-created", miniGamesZone);
+    }
+    public setSecretZone() {
+        const secretZone = new SecretZoneState(this._id);
+        this._zones.set(this._id, secretZone);
+        this._id++;
+
+        this._events.emit("secret-state-created", secretZone);
     }
     public update() {
         let activeZone: ZoneState | undefined;

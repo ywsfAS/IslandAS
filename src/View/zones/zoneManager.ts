@@ -13,6 +13,10 @@ import { WorkShopZone } from "./workShopZone/workShopeZone";
 import type { CenterZoneState } from "../../state/zones/centerZone/centerZone";
 import { CenterZone } from "./centerZone/centerZone";
 import type { Zone } from "./zone";
+import type { MiniGamesZoneState } from "../../state/zones/miniGamesZone/miniGamesZone";
+import type { SecretZoneState } from "../../state/zones/secretZone/secretZone";
+import { MiniGamesZone } from "./miniGamesZone/miniGamesZone";
+import { SecretZone } from "./secretZone/secretZone";
 
 export class ZoneManager {
 
@@ -36,6 +40,12 @@ export class ZoneManager {
         })
         this._state.events.on("workshop-state-created", (zoneState: WorkShopZoneState) => {
             this.setWorkShopZone(zoneState);
+        })
+        this._state.events.on("mini-games-state-created", (zoneState: MiniGamesZoneState) => {
+            this.setMiniGamesZone(zoneState);
+        })
+        this._state.events.on("secret-state-created", (zoneState: SecretZoneState) => {
+            this.setSecretZone(zoneState);
         })
 
         this._state.initialize();
@@ -67,6 +77,14 @@ export class ZoneManager {
     public setWorkShopZone(state: WorkShopZoneState) {
         const workShopZone = new WorkShopZone(state);
         this._zones.set(state.id, workShopZone);
+    }
+    public setMiniGamesZone(state: MiniGamesZoneState) {
+        const miniGamesZone = new MiniGamesZone(state);
+        this._zones.set(state.id, miniGamesZone);
+    }
+    public setSecretZone(state: SecretZoneState) {
+        const secretZone = new SecretZone(state);
+        this._zones.set(state.id, secretZone);
     }
 
     public update() {
