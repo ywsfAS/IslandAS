@@ -7,6 +7,7 @@ export interface LogoOptions {
     depth: number;
     layerSpacing: number;
     interaction: LogoInteractionOptions;
+    grassExclusionRadius?: number;
 }
 
 export interface LogoInteractionOptions {

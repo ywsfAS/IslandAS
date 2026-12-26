@@ -5,6 +5,9 @@ export interface ModelOptions {
     position: THREE.Vector3;
     rotation: THREE.Euler;
     scale: THREE.Vector3;
+    grassExclusionRadius?: number;
 }
 
-export type ModelInstanceOptions = Partial<Pick<ModelOptions, 'position' | 'rotation' | 'scale'>>;
+export type ModelInstanceOptions = Partial<
+    Pick<ModelOptions, 'position' | 'rotation' | 'scale' | 'grassExclusionRadius'>
+>;

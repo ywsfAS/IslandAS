@@ -6,4 +6,5 @@ export const DEFAULT_CHEST_OPTIONS: ModelOptions = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(15, 15, 15),
+    grassExclusionRadius: 2,
 };

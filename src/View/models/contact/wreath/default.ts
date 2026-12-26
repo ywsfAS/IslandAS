@@ -6,4 +6,5 @@ export const DEFAULT_WREATH_OPTIONS: ModelOptions = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(5, 5, 5),
+    grassExclusionRadius: 1,
 };

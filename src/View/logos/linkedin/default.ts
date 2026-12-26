@@ -5,6 +5,7 @@ import type { LogoOptions } from '../types';
 export const DEFAULT_LINKEDIN_OPTIONS: LogoOptions = {
     asset: linkedin,
     position: new THREE.Vector3(0, 3, 5),
+    grassExclusionRadius: 0.75,
     height: 2.4,
     depth: 0.6,
     layerSpacing: 0.015,

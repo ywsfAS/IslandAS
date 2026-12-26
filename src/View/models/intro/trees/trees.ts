@@ -6,6 +6,7 @@ import type { TerrainState } from "../../../../state/terrain/terrain";
 import { DEFAULT_INTRO_TREE_MATERIAL, DEFAULT_INTRO_TREE_OPTIONS } from "./default";
 import type { IntroTreeOptions, IntroTreeType } from "./types";
 import { createFoliageMaterial } from "../../../materials/folliageMaterial";
+import type { GrassExclusionArea } from "../../../grass/types";
 import foliageAlpha from "/textures/foliage.png";
 import RAPIER from '@dimforge/rapier3d-compat';
 
@@ -30,10 +31,17 @@ export class IntroTree extends Model {
     private readonly _dummy = new THREE.Object3D();
 
     constructor(type: IntroTreeType, options: IntroTreeOptions) {
-        super(DEFAULT_INTRO_TREE_OPTIONS[type]);
+        super(DEFAULT_INTRO_TREE_OPTIONS[type], {
+            grassExclusionRadius:
+                options.grassExclusionRadius ??
+                DEFAULT_INTRO_TREE_OPTIONS[type].grassExclusionRadius,
+        });
         this._type = type;
         this._positions = options.positions.filter(position => position.type === type);
         this._foliageTexture = new THREE.TextureLoader().load(foliageAlpha);
+    }
+
+    protected override registerConfiguredGrassExclusion(): void {
     }
 
     protected override setMeshMaterial(mesh: THREE.Mesh): void {
@@ -88,6 +96,18 @@ export class IntroTree extends Model {
         this._physicsBody = State.getInstance().physics.world.createRigidBody(
             RAPIER.RigidBodyDesc.fixed(),
         );
+        if (this._type === "tree") {
+            this.registerGrassExclusionAreas(this._positions.flatMap(position => {
+                const radius = position.grassExclusionRadius ?? this._options.grassExclusionRadius;
+                return radius === undefined
+                    ? []
+                    : [{
+                        x: position.x,
+                        z: position.z,
+                        radius: radius * position.scale,
+                    }];
+            }));
+        }
         this._terrains.events.on("create", this.handleTerrain);
         for (const terrain of this._terrains.terrains.values()) {
             this.handleTerrain(terrain);

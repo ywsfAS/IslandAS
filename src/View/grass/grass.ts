@@ -12,7 +12,8 @@ import type { Terrain } from '../terrain/terrain';
 import type { Sun } from '../sun/sun';
 import type { ChunksPosition } from '../../state/terrains/types';
 import { CHUNKS_POS } from '../../state/terrains/default';
-import { xor } from 'three/tsl';
+import type { TerrainState } from '../../state/terrain/terrain';
+import type { GrassExclusionArea } from './types';
 
 interface GrassChunk {
     geometry: THREE.BufferGeometry;
@@ -20,6 +21,7 @@ interface GrassChunk {
     mesh: THREE.Mesh;
     id: ChunksPosition;
     terrainSize: number;
+    terrainState: TerrainState;
 }
 
 export class Grass {
@@ -32,6 +34,8 @@ export class Grass {
 
     private _grassWidthRatio: number;
     private _grassHeightRatio: number;
+    private _exclusionMinScale: number;
+    private _exclusionFadeRatio: number;
 
     private _bladePositionRandomnessRatio: number;
     private _bladeHeightRandomnessRatio: number;
@@ -43,13 +47,23 @@ export class Grass {
     private readonly _sun: Sun;
 
     private _chunks = new Map<string, GrassChunk>();
+    private readonly _exclusionAreas: GrassExclusionArea[] = [];
 
     // TODO introduce noise 
 
 
     constructor(options: Partial<GrassOptions> = {}) {
 
-        const { grassGridCount, chunkSize, bladeHeightRandomRatio, bladePositionRandomRatio, grassHeightRatio, grassWidthRatio } = DEFAULT_GRASS_CONFIG;
+        const {
+            grassGridCount,
+            chunkSize,
+            bladeHeightRandomRatio,
+            bladePositionRandomRatio,
+            grassHeightRatio,
+            grassWidthRatio,
+            exclusionMinScale,
+            exclusionFadeRatio
+        } = DEFAULT_GRASS_CONFIG;
 
         const state = State.getInstance();
         const view = View.getInstance();
@@ -68,6 +82,17 @@ export class Grass {
         this._grassSize = this._chunkSize / this._grassGridCount;
         this._grassWidthRatio = options.grassWidthRatio ?? grassWidthRatio;
         this._grassHeightRatio = options.grassHeightRatio ?? grassHeightRatio;
+        this._exclusionMinScale = options.exclusionMinScale ?? exclusionMinScale;
+        this._exclusionFadeRatio = options.exclusionFadeRatio ?? exclusionFadeRatio;
+        if (!Number.isFinite(this._exclusionMinScale) ||
+            this._exclusionMinScale <= 0 ||
+            this._exclusionMinScale > 1
+        ) {
+            throw new RangeError('Grass exclusion minimum scale must be between 0 and 1.');
+        }
+        if (!Number.isFinite(this._exclusionFadeRatio) || this._exclusionFadeRatio <= 0) {
+            throw new RangeError('Grass exclusion fade ratio must be positive and finite.');
+        }
 
         view.terrains.events.on('terrain-view-created', (terrain: Terrain) => {
             const terrainState = terrain.state();
@@ -87,14 +112,40 @@ export class Grass {
         return this._chunkSize;
     }
 
-    private createGeometry(): THREE.BufferGeometry {
+    public addExclusionArea(position: Pick<THREE.Vector3, 'x' | 'z'>, radius: number): void {
+        this.addExclusionAreas([{ x: position.x, z: position.z, radius }]);
+    }
+
+    public addExclusionAreas(areas: readonly GrassExclusionArea[]): void {
+        for (const area of areas) {
+            if (!Number.isFinite(area.x) || !Number.isFinite(area.z)) {
+                throw new RangeError('Grass exclusion center must be finite.');
+            }
+            if (!Number.isFinite(area.radius) || area.radius <= 0) {
+                throw new RangeError('Grass exclusion radius must be a positive finite number.');
+            }
+        }
+        if (areas.length === 0) return;
+
+        this._exclusionAreas.push(...areas.map(area => ({ ...area })));
+        for (const chunk of this._chunks.values()) {
+            if (areas.some(area => this.areaIntersectsChunk(area, chunk.terrainState))) {
+                this.rebuildChunk(chunk);
+            }
+        }
+    }
+
+    private createGeometry(terrainState: TerrainState): THREE.BufferGeometry {
 
         const count = this._grassGridCount;
         const size = this._chunkSize;
         const grassSize = this._grassSize;
+        const exclusionMargin = grassSize * this._grassWidthRatio * 0.5;
+        const exclusions = this.getExclusionAreas(terrainState, exclusionMargin);
 
         const centers = new Float32Array(count * count * 3 * 2);  //center btw two bottom vertices in 2D plan 
         const positions = new Float32Array(count * count * 3 * 3);
+        let bladeCount = 0;
 
         for (let row = 0; row < count; row++) {
 
@@ -105,8 +156,28 @@ export class Grass {
                 const centerX = fragementcenterX + ((Math.random() - 0.5) * grassSize * this._bladePositionRandomnessRatio);
                 const centerZ = fragementcenterZ + ((Math.random() - 0.5) * grassSize * this._bladePositionRandomnessRatio);
 
-                const indexOfCenterInBuffer = (row * count + col) * 6;
-                const indexOfPositionInBuffer = (row * count + col) * 9;
+                const worldX = terrainState.center[0] + centerX;
+                const worldZ = terrainState.center[1] + centerZ;
+                let bladeScale = 1;
+                for (const exclusion of exclusions) {
+                    const dx = worldX - exclusion.x;
+                    const dz = worldZ - exclusion.z;
+                    const distance = Math.sqrt(dx * dx + dz * dz);
+                    const fadeDistance = exclusion.radius * this._exclusionFadeRatio;
+                    if (distance >= exclusion.radius + fadeDistance) continue;
+
+                    const fade = distance <= exclusion.radius
+                        ? 0
+                        : (distance - exclusion.radius) / fadeDistance;
+                    const smoothFade = fade * fade * (3 - 2 * fade);
+                    const exclusionScale = this._exclusionMinScale +
+                        (1 - this._exclusionMinScale) * smoothFade;
+                    bladeScale = Math.min(bladeScale, exclusionScale);
+                }
+
+                const indexOfCenterInBuffer = bladeCount * 6;
+                const indexOfPositionInBuffer = bladeCount * 9;
+                bladeCount++;
 
                 centers[indexOfCenterInBuffer] = centerX;
                 centers[indexOfCenterInBuffer + 1] = centerZ;
@@ -117,8 +188,8 @@ export class Grass {
                 centers[indexOfCenterInBuffer + 4] = centerX;
                 centers[indexOfCenterInBuffer + 5] = centerZ;
 
-                const halfBladeWidth = grassSize * this._grassWidthRatio * 0.5;
-                const bladeHeight = grassSize * this._grassHeightRatio * (Math.random() + 0.8) * this._bladeHeightRandomnessRatio;
+                const halfBladeWidth = grassSize * this._grassWidthRatio * 0.5 * bladeScale;
+                const bladeHeight = grassSize * this._grassHeightRatio * (Math.random() + 0.8) * this._bladeHeightRandomnessRatio * bladeScale;
 
                 positions[indexOfPositionInBuffer] = -halfBladeWidth;
                 positions[indexOfPositionInBuffer + 1] = 0;
@@ -141,10 +212,42 @@ export class Grass {
         }
         const geometry = new THREE.BufferGeometry();
 
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        geometry.setAttribute('center', new THREE.BufferAttribute(centers, 2));
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions.subarray(0, bladeCount * 9), 3));
+        geometry.setAttribute('center', new THREE.BufferAttribute(centers.subarray(0, bladeCount * 6), 2));
         return geometry;
 
+    }
+
+    private getExclusionAreas(terrain: TerrainState, margin: number): GrassExclusionArea[] {
+        const halfSize = this._chunkSize * 0.5;
+        const minX = terrain.center[0] - halfSize;
+        const maxX = terrain.center[0] + halfSize;
+        const minZ = terrain.center[1] - halfSize;
+        const maxZ = terrain.center[1] + halfSize;
+        const areas = this._exclusionAreas.filter(area =>
+            area.x + this.exclusionReach(area, margin) >= minX &&
+            area.x - this.exclusionReach(area, margin) <= maxX &&
+            area.z + this.exclusionReach(area, margin) >= minZ &&
+            area.z - this.exclusionReach(area, margin) <= maxZ
+        );
+
+        return areas;
+    }
+
+    private areaIntersectsChunk(area: GrassExclusionArea, terrain: TerrainState): boolean {
+        const halfSize = this._chunkSize * 0.5;
+        const margin = this._grassSize * this._grassWidthRatio * 0.5;
+        const radius = this.exclusionReach(area, margin);
+        return (
+            area.x + radius >= terrain.center[0] - halfSize &&
+            area.x - radius <= terrain.center[0] + halfSize &&
+            area.z + radius >= terrain.center[1] - halfSize &&
+            area.z - radius <= terrain.center[1] + halfSize
+        );
+    }
+
+    private exclusionReach(area: GrassExclusionArea, margin: number): number {
+        return area.radius * (1 + this._exclusionFadeRatio) + margin;
     }
 
     private createChunk(terrain: Terrain) {
@@ -154,7 +257,7 @@ export class Grass {
             return;
         }
 
-        const geometry = this.createGeometry();
+        const geometry = this.createGeometry(terrainState);
         const material = createGrassMaterial();
         material.uniforms.uTime.value = this._time.elapsedTime;
         material.uniforms.uPlayerPosition.value = this._player.position.cur.clone();
@@ -186,8 +289,16 @@ export class Grass {
             material,
             mesh,
             id: terrainState.id,
-            terrainSize: terrainState.size
+            terrainSize: terrainState.size,
+            terrainState
         });
+    }
+
+    private rebuildChunk(chunk: GrassChunk): void {
+        const geometry = this.createGeometry(chunk.terrainState);
+        chunk.geometry.dispose();
+        chunk.geometry = geometry;
+        chunk.mesh.geometry = geometry;
     }
     public update() {
         const playerPosition = this._player.position.cur;

@@ -6,6 +6,7 @@ export const DEFAULT_CAMPFIRE_PIT_OPTIONS: ModelOptions = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(20, 20, 20),
+    grassExclusionRadius: 3.5,
 };
 
 export const DEFAULT_CAMPFIRE_PIT_MATERIAL: THREE.MeshStandardMaterialParameters = {

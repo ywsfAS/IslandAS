@@ -6,6 +6,7 @@ export const DEFAULT_SIGNPOST_OPTIONS: ModelOptions = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(19, 19, 19),
+    grassExclusionRadius: 1.5,
 };
 
 export const DEFAULT_SIGNPOST_MATERIAL: THREE.MeshStandardMaterialParameters = {

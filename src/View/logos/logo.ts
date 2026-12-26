@@ -122,6 +122,12 @@ export abstract class Logo {
             );
             this._group = group;
             this._scene.add(group);
+            if (this._options.grassExclusionRadius !== undefined) {
+                View.getInstance().grass.addExclusionArea(
+                    this._options.position,
+                    this._options.grassExclusionRadius,
+                );
+            }
             this.createPhysicsActor();
 
             const cardPosition = new THREE.Vector3(

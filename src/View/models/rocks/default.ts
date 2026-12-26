@@ -7,6 +7,7 @@ export const DEFAULT_ROCKS_MODEL_OPTIONS: ModelOptions = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(1, 1, 1),
+    grassExclusionRadius: 1.25,
 };
 
 export const DEFAULT_ROCKS_OPTIONS: RocksOptions = {

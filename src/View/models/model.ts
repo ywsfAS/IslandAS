@@ -7,6 +7,7 @@ import { vec2 } from 'gl-matrix';
 import { State } from '../../state/state';
 import type { TerrainState } from '../../state/terrain/terrain';
 import { PhysicsActor, type PhysicsBodyMode } from '../physics/physicsActor';
+import type { GrassExclusionArea } from '../grass/types';
 
 export abstract class Model {
     protected readonly _scene: THREE.Scene;
@@ -106,6 +107,7 @@ export abstract class Model {
         this._animations = anim;
 
         this.addToScene();
+        this.registerConfiguredGrassExclusion();
         this.onLoad();
     }
 
@@ -127,6 +129,7 @@ export abstract class Model {
             position: options.position?.clone() ?? this._options.position.clone(),
             rotation: options.rotation?.clone() ?? this._options.rotation.clone(),
             scale: options.scale?.clone() ?? this._options.scale.clone(),
+            grassExclusionRadius: options.grassExclusionRadius ?? this._options.grassExclusionRadius,
         }));
         const group = new THREE.Group();
         const sourceMeshes: THREE.Mesh[] = [];
@@ -175,13 +178,22 @@ export abstract class Model {
 
         this._group = group;
         this._animations = animations;
+        this.registerGrassExclusionAreas(instances.flatMap(instance =>
+            instance.grassExclusionRadius === undefined
+                ? []
+                : [{
+                    x: instance.position.x,
+                    z: instance.position.z,
+                    radius: instance.grassExclusionRadius,
+                }]
+        ));
         this.addToScene();
     }
 
     private setInstanceMatrix(
         mesh: THREE.InstancedMesh,
         index: number,
-        instance: Required<ModelInstanceOptions>,
+        instance: Required<Pick<ModelInstanceOptions, 'position' | 'rotation' | 'scale'>>,
         sourceMatrix: THREE.Matrix4,
         terrainHeight = 0,
     ): void {
@@ -201,7 +213,7 @@ export abstract class Model {
 
     private registerTerrainPlacement(
         mesh: THREE.InstancedMesh,
-        instances: readonly Required<ModelInstanceOptions>[],
+        instances: readonly Required<Pick<ModelInstanceOptions, 'position' | 'rotation' | 'scale'>>[],
         sourceMatrix: THREE.Matrix4,
     ): void {
         const updateForTerrain = (terrain: TerrainState) => {
@@ -247,6 +259,21 @@ export abstract class Model {
         this._scene.add(this._group);
         this.createPhysicsActor();
         this.onLoad();
+    }
+
+    protected registerConfiguredGrassExclusion(): void {
+        const radius = this._options.grassExclusionRadius;
+        if (radius === undefined) return;
+
+        this.registerGrassExclusionAreas([{
+            x: this._options.position.x,
+            z: this._options.position.z,
+            radius,
+        }]);
+    }
+
+    protected registerGrassExclusionAreas(areas: readonly GrassExclusionArea[]): void {
+        View.getInstance().grass.addExclusionAreas(areas);
     }
 
     public enablePhysics(mode: PhysicsBodyMode): void {

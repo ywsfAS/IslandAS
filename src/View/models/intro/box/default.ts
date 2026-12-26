@@ -4,6 +4,7 @@ export const DEFAULT_BOX_OPTIONS = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(10, 10, 10),
+    grassExclusionRadius: 1.5,
 };
 
 

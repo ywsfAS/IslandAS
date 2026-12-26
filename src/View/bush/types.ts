@@ -1,5 +1,6 @@
 export interface BushViewOptions {
     radius: number;
+    grassExclusionRadius: number;
     bushHeight: number;
     floorHeight: number;
     groundSink: number;

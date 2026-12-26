@@ -44,7 +44,6 @@ export class View {
     private readonly _menu: ControlsMenu;
     private readonly _rocks: Rocks;
     private readonly _raycaster: Raycaster;
-    private readonly _text: Text;
     private readonly _keyboard: Keyboard;
     private readonly _headphone: Headphone;
     private readonly _tree: Tree;
@@ -83,7 +82,7 @@ export class View {
         this._stand = new Stand();
         this._menu = new ControlsMenu();
         this._rocks = new Rocks();
-        this._text = new Text();
+        new Text();
         this._zoneManager = new ZoneManager();
         this._keyboard = new Keyboard();
         this._headphone = new Headphone();
@@ -146,7 +145,6 @@ export class View {
         this._stand.update();
         this._sky.update();
         this._weather.update();
-        this._text.update();
         this._rocks.update();
         this._raycaster.update();
         this._zoneManager.update();

@@ -8,6 +8,7 @@ import foliageAlpha from '/textures/foliage.png';
 import type { TreesState } from "../../../state/trees/trees";
 import { State } from "../../../state/state";
 import type { Time } from "../../../state/time";
+import type { GrassExclusionArea } from "../../grass/types";
 
 export class Tree extends Model {
     private _texture: Texture;
@@ -71,6 +72,7 @@ export class Tree extends Model {
         const count = this._state.count;
         const world = State.getInstance().physics.world;
         const trunkSize = this._trunkBounds.getSize(this._collisionSize);
+        const grassExclusions: GrassExclusionArea[] = [];
 
         for (let i = this._applied; i < count; i++) {
             dummy.position.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
@@ -87,6 +89,13 @@ export class Tree extends Model {
                 .multiply(this._trunkMatrix);
             this._foliageMesh.setMatrixAt(i, foliageInstanceMatrix);
             this._trunkMesh.setMatrixAt(i, trunkInstanceMatrix);
+            if (this._options.grassExclusionRadius !== undefined) {
+                grassExclusions.push({
+                    x: p[i * 3],
+                    z: p[i * 3 + 2],
+                    radius: this._options.grassExclusionRadius * scale,
+                });
+            }
 
             const centerOffset = this._trunkBounds.getCenter(this._collisionCenter)
                 .multiplyScalar(scale)
@@ -111,8 +120,12 @@ export class Tree extends Model {
 
         this._foliageMesh.instanceMatrix.needsUpdate = true;
         this._trunkMesh.instanceMatrix.needsUpdate = true;
+        this.registerGrassExclusionAreas(grassExclusions);
 
     }
+    protected override registerConfiguredGrassExclusion(): void {
+    }
+
     public override addToScene() {
         const mesh = this._group;
         mesh.updateMatrixWorld(true);

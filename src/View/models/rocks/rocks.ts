@@ -15,6 +15,7 @@ import { DEFAULT_ROCKS_MODEL_OPTIONS, DEFAULT_ROCKS_OPTIONS } from './default';
 import type { RocksOptions } from './types';
 import { State } from '../../../state/state';
 import type { RocksState } from '../../../state/rocks/rocks';
+import type { GrassExclusionArea } from '../../grass/types';
 
 export class Rocks extends Model {
     private readonly _state: RocksState;
@@ -105,6 +106,7 @@ export class Rocks extends Model {
         const count = this._state.count;
         const world = State.getInstance().physics.world;
         const boundsSize = this._rockBounds.getSize(this._collisionSize);
+        const grassExclusions: GrassExclusionArea[] = [];
 
         for (let i = this._applied; i < count; i++) {
             const position = new Vector3(
@@ -120,6 +122,13 @@ export class Rocks extends Model {
             dummy.scale.setScalar(scale);
             dummy.updateMatrix();
             mesh.setMatrixAt(i, dummy.matrix.clone().multiply(this._meshMatrix));
+            if (this._options.grassExclusionRadius !== undefined) {
+                grassExclusions.push({
+                    x: position.x,
+                    z: position.z,
+                    radius: this._options.grassExclusionRadius * scale,
+                });
+            }
 
             const collisionCenter = this._rockBounds.getCenter(this._collisionCenter)
                 .multiplyScalar(scale)
@@ -146,5 +155,9 @@ export class Rocks extends Model {
         this._applied = count;
         mesh.count = count;
         mesh.instanceMatrix.needsUpdate = true;
+        this.registerGrassExclusionAreas(grassExclusions);
+    }
+
+    protected override registerConfiguredGrassExclusion(): void {
     }
 }

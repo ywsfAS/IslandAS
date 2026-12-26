@@ -2,6 +2,7 @@ import type { BushViewOptions } from './types';
 
 export const DEFAULT_BUSH_VIEW_OPTIONS: BushViewOptions = {
     radius: 6,
+    grassExclusionRadius: 6,
     bushHeight: 1.8,
     floorHeight: -0.1,
     groundSink: 0.25,

@@ -6,4 +6,5 @@ export const DEFAULT_PRESENT_CUBE_OPTIONS: ModelOptions = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(4, 4, 4),
+    grassExclusionRadius: 1,
 };

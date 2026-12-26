@@ -32,6 +32,7 @@ export class Bush {
 
     private _instancedMesh?: THREE.InstancedMesh;
     private _destroyed = false;
+    private _registeredExclusionCount = 0;
 
     constructor(options: Partial<BushViewOptions> = {}) {
         this._options = { ...DEFAULT_BUSH_VIEW_OPTIONS, ...options };
@@ -138,6 +139,16 @@ export class Bush {
         this._instancedMesh = mesh;
         this._group.add(mesh);
         this._scene.add(this._group);
+        if (this._options.grassExclusionRadius > 0) {
+            View.getInstance().grass.addExclusionAreas(
+                placements.slice(this._registeredExclusionCount).map(placement => ({
+                    x: placement.position[0],
+                    z: placement.position[2],
+                    radius: this._options.grassExclusionRadius * placement.scale,
+                })),
+            );
+            this._registeredExclusionCount = placements.length;
+        }
     }
     private static hash(seed: number): number {
         const value = Math.sin(seed * 127.1) * 43758.5453;

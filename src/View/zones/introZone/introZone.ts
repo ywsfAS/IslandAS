@@ -42,7 +42,6 @@ export class IntroZone extends Zone {
         new IntroTree("tree", treeOptions);
         new IntroTree("tree-trunk", treeOptions);
 
-
         const positionAt = (offsetX: number, offsetZ: number, offsetY?: number) => setPosition(state.center, offsetX, offsetZ, offsetY);
 
         this._menus = [new IntroMenu(createIntroMenuOptions(

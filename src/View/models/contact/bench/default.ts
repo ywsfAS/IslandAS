@@ -6,4 +6,5 @@ export const DEFAULT_BENCH_OPTIONS: ModelOptions = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(8, 8, 8),
+    grassExclusionRadius: 2,
 };

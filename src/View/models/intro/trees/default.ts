@@ -8,6 +8,7 @@ export const DEFAULT_INTRO_TREE_OPTIONS: Record<IntroTreeType, ModelOptions> = {
         position: new THREE.Vector3(),
         rotation: new THREE.Euler(),
         scale: new THREE.Vector3(1, 1, 1),
+        grassExclusionRadius: 1.5,
     },
     "tree-trunk": {
         asset: "models/intro/tree-trunk.glb",
