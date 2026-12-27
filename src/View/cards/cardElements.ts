@@ -49,6 +49,32 @@ export function createCardFooter(): HTMLElement {
     return footer;
 }
 
+export function createCardHeader(titleText: string): HTMLElement {
+    const header = document.createElement('header');
+    header.className = 'island-card__header';
+
+    const title = document.createElement('h1');
+    title.className = 'island-card__title';
+    title.textContent = titleText;
+
+    const closeButton = document.createElement('button');
+    closeButton.type = 'button';
+    closeButton.setAttribute('aria-label', 'Close');
+    closeButton.dataset.cardClose = '';
+    closeButton.className = 'island-card__close';
+
+    const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    closeIcon.setAttribute('width', '14');
+    closeIcon.setAttribute('height', '14');
+    closeIcon.setAttribute('viewBox', '0 0 14 14');
+    closeIcon.setAttribute('aria-hidden', 'true');
+    closeIcon.innerHTML = '<path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+    closeButton.append(closeIcon);
+
+    header.append(title, closeButton);
+    return header;
+}
+
 export function createKeyIcon(label: string): SVGSVGElement {
     const svgNamespace = 'http://www.w3.org/2000/svg';
     const viewBoxWidth = label === 'Space' ? 162 : label === 'Shift' ? 104 : 56;
