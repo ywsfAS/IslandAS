@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { CardAnimation } from '../cards/animations/cardAnimation';
 import { createCardOrnament } from '../../View/cards/cardElements';
 import type { Achievement } from './types';
 
@@ -10,6 +11,7 @@ export class AchievementPopup {
     private readonly _description: HTMLElement;
     private readonly _points: HTMLElement;
     private readonly _scorePanel: HTMLElement;
+    private readonly _animation = new CardAnimation({ type: 'side-slide', duration: 0.75 });
     private _timeline?: gsap.core.Timeline;
 
     constructor() {
@@ -71,11 +73,13 @@ export class AchievementPopup {
 
         this._element.append(main, this._scorePanel);
         document.body.append(this._element);
-        gsap.set(this._element, { autoAlpha: 0, x: 32 });
+        this._animation.setInitialState(this._element, { xPercent: 0, yPercent: 0 });
     }
 
     public show(achievement: Achievement, onComplete: () => void): void {
         this._timeline?.kill();
+        const offsets = { xPercent: 0, yPercent: 0 };
+        this._animation.setInitialState(this._element, offsets);
         this._title.textContent = achievement.title;
         this._description.textContent = achievement.description;
         const hasCustomIcon = Boolean(achievement.iconClassName);
@@ -90,20 +94,10 @@ export class AchievementPopup {
             hasPoints ? `${achievement.points} points` : 'Achievement score unavailable',
         );
 
-        this._timeline = gsap.timeline({ onComplete })
-            .to(this._element, {
-                autoAlpha: 1,
-                x: 0,
-                duration: 0.24,
-                ease: 'back.out(1.7)',
-            })
-            .to({}, { duration: 3.2 })
-            .to(this._element, {
-                autoAlpha: 0,
-                x: 32,
-                duration: 0.2,
-                ease: 'power2.in',
-            });
+        this._timeline = gsap.timeline({ onComplete });
+        this._animation.addIn(this._timeline, this._element, offsets);
+        this._timeline.to({}, { duration: 3.2 });
+        this._animation.addOut(this._timeline, this._element, offsets);
     }
 
     public destroy(): void {
