@@ -7,6 +7,8 @@ import type { TerrainState } from '../../state/terrain/terrain';
 import type { TerrainsState } from '../../state/terrains/terrains';
 import { View } from '../view';
 import { DEFAULT_INTERACTIVE_CARD_OPTIONS } from './default';
+import { CardAnimation } from './animations/cardAnimation';
+import type { CardAnimationOffsets } from './animations/types';
 import type { InteractiveCardOptions } from './types';
 import { vec2 } from 'gl-matrix';
 
@@ -23,6 +25,9 @@ export abstract class InteractiveCard<
     private readonly _cameraDirection = new THREE.Vector3();
     private readonly _icon?: HTMLButtonElement;
     private readonly _content: HTMLElement;
+    private readonly _cardAnimation: CardAnimation;
+    private readonly _animationOffsets: CardAnimationOffsets;
+    private _contentAnimation?: gsap.core.Timeline;
     private _hideTween?: gsap.core.Tween;
     private readonly _terrains: TerrainsState;
     private _destroyed = false;
@@ -41,6 +46,11 @@ export abstract class InteractiveCard<
             ...DEFAULT_INTERACTIVE_CARD_OPTIONS,
             ...options,
             position: options.position.clone(),
+        };
+        this._cardAnimation = new CardAnimation(this._options.animation);
+        this._animationOffsets = {
+            xPercent: this._options.cardPlacement === 'above' ? -50 : 0,
+            yPercent: this._options.showIcon && this._options.cardPlacement === 'right' ? -50 : 0,
         };
 
         this._container = document.createElement('div');
@@ -94,17 +104,7 @@ export abstract class InteractiveCard<
             }
         }
 
-        gsap.set(this._content, {
-            autoAlpha: 0,
-            scale: 0.94,
-            y: 8,
-            yPercent: this._options.showIcon && this._options.cardPlacement === 'right'
-                ? -50
-                : 0,
-            xPercent: this._options.cardPlacement === 'above'
-                ? -50
-                : 0,
-        });
+        this._cardAnimation.setInitialState(this._content, this._animationOffsets);
         this._content.style.pointerEvents = 'none';
 
         this._container.addEventListener('pointerenter', this.onPointerEnter);
@@ -148,27 +148,39 @@ export abstract class InteractiveCard<
         return this._icon;
     }
 
+    protected get contentElement(): HTMLElement {
+        return this._content;
+    }
+
+    protected get interactiveOptions(): Options {
+        return this._options;
+    }
+
     protected abstract createContent(options: Options): HTMLElement;
 
     protected onHover(_hovered: boolean): void { }
+
+    protected animateContentIn(): gsap.core.Animation {
+        this._contentAnimation?.kill();
+        const timeline = gsap.timeline();
+        this._cardAnimation.addIn(timeline, this._content, this._animationOffsets);
+        this._contentAnimation = timeline;
+        return timeline;
+    }
+
+    protected animateContentOut(onComplete: () => void): gsap.core.Animation {
+        this._contentAnimation?.kill();
+        const timeline = gsap.timeline({ onComplete });
+        this._cardAnimation.addOut(timeline, this._content, this._animationOffsets);
+        this._contentAnimation = timeline;
+        return timeline;
+    }
 
     public show(): void {
         this.cancelHide();
         this._content.style.pointerEvents = 'auto';
         gsap.killTweensOf(this._content);
-        gsap.to(this._content, {
-            autoAlpha: 1,
-            scale: 1,
-            y: 0,
-            yPercent: this._options.showIcon && this._options.cardPlacement === 'right'
-                ? -50
-                : 0,
-            xPercent: this._options.cardPlacement === 'above'
-                ? -50
-                : 0,
-            duration: this._options.animationDuration,
-            ease: 'power2.out',
-        });
+        this.animateContentIn();
         if (this._icon) {
             gsap.killTweensOf(this._icon);
             gsap.to(this._icon, {
@@ -185,21 +197,8 @@ export abstract class InteractiveCard<
         this._hideTween = gsap.delayedCall(this._options.hideDelayMs / 1000, () => {
             this._hideTween = undefined;
             gsap.killTweensOf(this._content);
-            gsap.to(this._content, {
-                autoAlpha: 0,
-                scale: 0.94,
-                y: 8,
-                yPercent: this._options.showIcon && this._options.cardPlacement === 'right'
-                    ? -50
-                    : 0,
-                xPercent: this._options.cardPlacement === 'above'
-                    ? -50
-                    : 0,
-                duration: this._options.animationDuration,
-                ease: 'power2.in',
-                onComplete: () => {
-                    this._content.style.pointerEvents = 'none';
-                },
+            this.animateContentOut(() => {
+                this._content.style.pointerEvents = 'none';
             });
             if (this._icon) {
                 gsap.killTweensOf(this._icon);
@@ -217,6 +216,7 @@ export abstract class InteractiveCard<
         this._destroyed = true;
         this._terrains.events.off('create', this.handleTerrain);
         this.cancelHide();
+        this._contentAnimation?.kill();
         gsap.killTweensOf(this._content);
         if (this._icon) gsap.killTweensOf(this._icon);
         const view = View.getInstance();

@@ -1,4 +1,5 @@
 import type { Vector3 } from 'three';
+import type { CardAnimationOptions } from './animations/types';
 
 export type InteractiveCardPlacement = 'right' | 'above';
 
@@ -13,4 +14,5 @@ export interface InteractiveCardOptions {
     cardPlacement: InteractiveCardPlacement;
     hideDelayMs: number;
     animationDuration: number;
+    animation: CardAnimationOptions;
 }
