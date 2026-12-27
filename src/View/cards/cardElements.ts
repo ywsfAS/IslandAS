@@ -17,10 +17,7 @@ const ARROW_GLYPHS: Record<string, { hatching: string; outline: string }> = {
     },
 };
 
-export function createCardFooter(): HTMLElement {
-    const footer = document.createElement('footer');
-    footer.className = 'island-card__footer';
-
+export function createCardOrnament(): SVGSVGElement {
     const ornament = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     ornament.classList.add('island-card__ornament');
     ornament.setAttribute('viewBox', '0 0 280 32');
@@ -41,11 +38,18 @@ export function createCardFooter(): HTMLElement {
         <path d="M140 5L151 16L140 27L129 16Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
         <path d="M140 11L145 16L140 21L135 16Z" fill="currentColor"/>`;
 
+    return ornament;
+}
+
+export function createCardFooter(): HTMLElement {
+    const footer = document.createElement('footer');
+    footer.className = 'island-card__footer';
+
     const brand = document.createElement('div');
     brand.className = 'island-card__brand';
     brand.textContent = 'AS';
 
-    footer.append(ornament, brand);
+    footer.append(createCardOrnament(), brand);
     return footer;
 }
 
