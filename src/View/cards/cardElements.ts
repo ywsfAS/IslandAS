@@ -90,7 +90,7 @@ export function createKeyIcon(label: string): SVGSVGElement {
     const innerRight = viewBoxWidth - 6;
     const face = document.createElementNS(svgNamespace, 'path');
     face.setAttribute('d', `M6 6H${viewBoxWidth - 6}V40H6Z`);
-    face.setAttribute('fill', '#fff');
+    face.setAttribute('fill', 'var(--color-surface)');
     svg.append(face);
 
     const outline = document.createElementNS(svgNamespace, 'path');
@@ -99,7 +99,7 @@ export function createKeyIcon(label: string): SVGSVGElement {
         `M3.5 5Q${viewBoxWidth / 2} 4 ${right} 5M${innerRight} 3Q${innerRight - 1} 22 ${innerRight} 40M${right} 40Q${viewBoxWidth / 2} 41 4 40M6 42Q5 24 6 4M4 5Q${viewBoxWidth / 2} 6 ${innerRight + 1} 5M${innerRight} 3Q${right} 22 ${innerRight - 1} 41M${right + 1} 40Q${viewBoxWidth / 2} 39 5 40M6 43Q7 24 6 4`,
     );
     outline.setAttribute('fill', 'none');
-    outline.setAttribute('stroke', '#111');
+    outline.setAttribute('stroke', 'currentColor');
     outline.setAttribute('stroke-width', '1.6');
     outline.setAttribute('stroke-linecap', 'round');
     svg.append(outline);
@@ -110,7 +110,7 @@ export function createKeyIcon(label: string): SVGSVGElement {
         `M6 40Q7 43 9 46H${viewBoxWidth - 9}Q${viewBoxWidth - 7} 43 ${viewBoxWidth - 6} 40M5 40Q8 44 8 46H${viewBoxWidth - 8}Q${viewBoxWidth - 6} 43 ${viewBoxWidth - 5} 40`,
     );
     base.setAttribute('fill', 'none');
-    base.setAttribute('stroke', '#111');
+    base.setAttribute('stroke', 'currentColor');
     base.setAttribute('stroke-width', '1.6');
     base.setAttribute('stroke-linecap', 'round');
     svg.append(base);
@@ -122,7 +122,7 @@ export function createKeyIcon(label: string): SVGSVGElement {
     }
     hatching.setAttribute('d', hatchLines.join(''));
     hatching.setAttribute('fill', 'none');
-    hatching.setAttribute('stroke', '#111');
+    hatching.setAttribute('stroke', 'currentColor');
     hatching.setAttribute('stroke-width', '0.9');
     hatching.setAttribute('stroke-linecap', 'round');
     svg.append(hatching);
@@ -132,7 +132,7 @@ export function createKeyIcon(label: string): SVGSVGElement {
         const hatching = document.createElementNS(svgNamespace, 'path');
         hatching.setAttribute('d', arrowGlyph.hatching);
         hatching.setAttribute('fill', 'none');
-        hatching.setAttribute('stroke', '#111');
+        hatching.setAttribute('stroke', 'currentColor');
         hatching.setAttribute('stroke-width', '0.9');
         hatching.setAttribute('stroke-linecap', 'round');
         svg.append(hatching);
@@ -140,7 +140,7 @@ export function createKeyIcon(label: string): SVGSVGElement {
         const outline = document.createElementNS(svgNamespace, 'path');
         outline.setAttribute('d', arrowGlyph.outline);
         outline.setAttribute('fill', 'none');
-        outline.setAttribute('stroke', '#111');
+        outline.setAttribute('stroke', 'currentColor');
         outline.setAttribute('stroke-width', '1.5');
         outline.setAttribute('stroke-linecap', 'round');
         svg.append(outline);
@@ -149,7 +149,7 @@ export function createKeyIcon(label: string): SVGSVGElement {
         keyText.setAttribute('x', String(viewBoxWidth / 2));
         keyText.setAttribute('y', '30');
         keyText.setAttribute('text-anchor', 'middle');
-        keyText.setAttribute('fill', '#111');
+        keyText.setAttribute('fill', 'currentColor');
         keyText.setAttribute('font-family', 'Nunito, sans-serif');
         keyText.setAttribute('font-size', label === 'Space' ? '18' : label === 'Shift' ? '16' : '18');
         keyText.setAttribute('font-weight', '800');

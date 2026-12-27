@@ -120,7 +120,7 @@ export class MusicMenu extends Menu {
         const updateReadout = (): number => {
             const percentage = Number(slider.value);
             value.textContent = `${percentage}%`;
-            slider.style.background = `linear-gradient(90deg, #111 ${percentage}%, #e4e4e7 ${percentage}%)`;
+            slider.style.background = `linear-gradient(90deg, var(--color-ink) ${percentage}%, var(--color-track) ${percentage}%)`;
             return percentage / 100;
         };
 
