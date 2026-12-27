@@ -1,3 +1,5 @@
+import type { CardAnimationOptions } from "../../cards/animations/types";
+
 export type SecretAnswerMap = Readonly<Record<string, string>>;
 
 export interface SecretMenuDefaults {
@@ -11,4 +13,5 @@ export interface SecretMenuDefaults {
     emptyAnswer: string;
     unknownAnswer: string;
     answers: SecretAnswerMap;
+    animation: CardAnimationOptions;
 }

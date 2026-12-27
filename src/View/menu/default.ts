@@ -8,6 +8,7 @@ export const DEFAULT_MENU_OPTIONS: MenuOptions = {
     iconLabel: 'Open menu',
     iconTitle: 'Menu',
     iconClassName: '',
+    animation: { type: 'rise' },
     iconHoverScale: 1.08,
     cardWidth: 240,
     cardPlacement: 'right',

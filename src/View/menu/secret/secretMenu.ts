@@ -15,6 +15,7 @@ export class SecretMenu extends IntroMenu {
             menu.contentTitle,
             menu.contentMessage,
             SecretMenu.createQuestionInput(menu),
+            menu.animation,
         ));
     }
 

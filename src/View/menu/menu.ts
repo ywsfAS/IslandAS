@@ -151,6 +151,12 @@ export abstract class Menu extends InteractiveCard<MenuOptions> {
             console.error("Failed to play menu hover sound:", error);
         });
     }
+
+    public override destroy(): void {
+        this._titleDelay?.kill();
+        super.destroy();
+    }
+
     public onIconClick = (): void => {
     }
     protected abstract override createContent(options: MenuOptions): HTMLElement;

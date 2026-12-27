@@ -10,6 +10,7 @@ export const DEFAULT_CONTROLS_MENU_OPTIONS: MenuOptions = {
     cardWidth: 520,
     cardPlacement: 'above',
     hideDelayMs: 300,
+    animation: { type: 'rise' },
 };
 
 export const MENU_CONTROLS: MenuControl[] = [

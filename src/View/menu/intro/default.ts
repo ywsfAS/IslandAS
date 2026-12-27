@@ -1,6 +1,11 @@
 import type { Vector3 } from 'three';
+import type { CardAnimationOptions } from '../../cards/animations/types';
 import { DEFAULT_MENU_OPTIONS } from '../default';
 import type { MenuOptions } from '../types';
+
+export const DEFAULT_INTRO_MENU_OPTIONS: Pick<MenuOptions, 'animation'> = {
+    animation: { type: 'rise' },
+};
 
 export const createIntroMenuOptions = (
     position: Vector3,
@@ -9,7 +14,8 @@ export const createIntroMenuOptions = (
     iconClassName: string,
     contentTitle: string,
     contentMessage: string,
-    content?: HTMLElement
+    content?: HTMLElement,
+    animation?: CardAnimationOptions,
 ): MenuOptions => ({
     ...DEFAULT_MENU_OPTIONS,
     position,
@@ -22,5 +28,6 @@ export const createIntroMenuOptions = (
     hideDelayMs: 300,
     contentTitle,
     contentMessage,
-    content
+    content,
+    animation: animation ?? DEFAULT_INTRO_MENU_OPTIONS.animation,
 });

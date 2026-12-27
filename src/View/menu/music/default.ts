@@ -10,4 +10,5 @@ export const DEFAULT_MUSIC_MENU_OPTIONS: MenuOptions = {
     cardWidth: 400,
     cardPlacement: 'above',
     hideDelayMs: 300,
+    animation: { type: 'rise' },
 };

@@ -1,11 +1,12 @@
 import { Menu } from '../menu';
 import type { MenuOptions } from '../types';
+import { DEFAULT_INTRO_MENU_OPTIONS } from './default';
 
 export class IntroMenu extends Menu {
     private readonly _cbs: (() => void)[];
 
     public constructor(options: Partial<MenuOptions> = {}, ...fn: (() => void)[]) {
-        super(options);
+        super({ ...DEFAULT_INTRO_MENU_OPTIONS, ...options });
 
         this._cbs = fn;
     }

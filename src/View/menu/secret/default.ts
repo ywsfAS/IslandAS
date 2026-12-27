@@ -6,6 +6,7 @@ export const DEFAULT_SECRET_MENU: SecretMenuDefaults = {
     iconClassName: "fa-solid fa-circle-question",
     contentTitle: "A question for the island",
     contentMessage: "Type a keyword and see what the cove has to say.",
+    animation: { type: "rise" },
     inputLabel: "Your question",
     inputPlaceholder: "Try: secret, island, treasure",
     emptyAnswer: "The cove is listening...",
