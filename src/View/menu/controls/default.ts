@@ -19,4 +19,6 @@ export const MENU_CONTROLS: MenuControl[] = [
     { name: 'Right', key: 'D / Arrow Right' },
     { name: 'Jump', key: 'Space' },
     { name: 'Boost', key: 'Shift' },
+    { name: 'Lock / unlock pointer', key: 'P / Escape' },
+    { name: 'Toggle fullscreen', key: 'F / Escape' },
 ];

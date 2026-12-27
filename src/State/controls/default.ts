@@ -24,14 +24,6 @@ export const KEYS = [
         name: 'pointerLock'
     },
     {
-        codes: ['KeyV'],
-        name: 'cameraMode'
-    },
-    {
-        codes: ['KeyB'],
-        name: 'debug'
-    },
-    {
         codes: ['KeyF'],
         name: 'fullscreen'
     },

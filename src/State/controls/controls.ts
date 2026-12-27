@@ -13,9 +13,12 @@ export class Controls {
     private readonly _down: Record<string, boolean> = {};
     private readonly _events = new EventEmitter();
     private readonly _cursor: Cursor;
+    private readonly _canvas: HTMLCanvasElement | null;
+    private _pointerLocked = false;
 
     constructor() {
 
+        this._canvas = document.querySelector<HTMLCanvasElement>('#app');
         this._cursor = {
             down: false,
             curr: new Vector2(),
@@ -54,6 +57,7 @@ export class Controls {
         window.addEventListener('pointerdown', (event) => this.onCursorDown(event));
         window.addEventListener('pointerup', () => this.onCursorUp());
         window.addEventListener('pointermove', (event) => this.onCursorMove(event))
+        document.addEventListener('pointerlockchange', () => this.onPointerLockChange());
 
     }
     private onKeyDown(event: KeyboardEvent): void {
@@ -63,6 +67,13 @@ export class Controls {
 
             this._events.emit(`${item.name}Down`);
             this._down[item.name] = true;
+            if (item.name === 'pointerLock' && !event.repeat) {
+                this.togglePointerLock();
+            }
+            if (item.name === 'fullscreen' && !event.repeat) {
+                this.toggleFullscreen();
+            }
+
         }
 
     }
@@ -80,12 +91,60 @@ export class Controls {
         this._cursor.position.set(event.clientX, event.clientY);
     }
     private onCursorUp(): void {
-        this._cursor.down = false;
+        this._cursor.down = this._pointerLocked;
     }
     private onCursorMove(event: PointerEvent): void {
         this._cursor.curr.x += event.movementX;
         this._cursor.curr.y += event.movementY;
-        this._cursor.position.set(event.clientX, event.clientY);
+        if (this._pointerLocked) {
+            this._cursor.position.set(window.innerWidth / 2, window.innerHeight / 2);
+        } else {
+            this._cursor.position.set(event.clientX, event.clientY);
+        }
+    }
+    private togglePointerLock(): void {
+        if (!this._canvas) {
+            console.error('Cannot lock the pointer because the #app canvas was not found.');
+            return;
+        }
+
+        if (document.pointerLockElement === this._canvas) {
+            document.exitPointerLock();
+            return;
+        }
+
+        try {
+            const result = this._canvas.requestPointerLock();
+            if (result instanceof Promise) {
+                void result.catch((error: unknown) => {
+                    console.error('Failed to lock the pointer:', error);
+                });
+            }
+        } catch (error) {
+            console.error('Failed to lock the pointer:', error);
+        }
+    }
+    private onPointerLockChange(): void {
+        this._pointerLocked = document.pointerLockElement === this._canvas;
+        this._cursor.down = this._pointerLocked;
+        this._cursor.curr.set(0, 0);
+        this._cursor.origin.set(0, 0);
+
+        if (this._pointerLocked) {
+            this._cursor.position.set(window.innerWidth / 2, window.innerHeight / 2);
+        }
+    }
+    private toggleFullscreen(): void {
+        try {
+            const fullscreenChange = document.fullscreenElement
+                ? document.exitFullscreen()
+                : document.documentElement.requestFullscreen();
+            void fullscreenChange.catch((error: unknown) => {
+                console.error('Failed to toggle fullscreen:', error);
+            });
+        } catch (error) {
+            console.error('Failed to toggle fullscreen:', error);
+        }
     }
     public update(): void {
         this._cursor.origin.x = this._cursor.curr.x
