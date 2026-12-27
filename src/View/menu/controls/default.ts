@@ -7,18 +7,18 @@ export const DEFAULT_CONTROLS_MENU_OPTIONS: MenuOptions = {
     iconTitle: 'Controls',
     iconClassName: 'fa-solid fa-keyboard',
     iconHoverScale: 1.5,
-    cardWidth: 300,
+    cardWidth: 520,
     cardPlacement: 'above',
     hideDelayMs: 300,
 };
 
 export const MENU_CONTROLS: MenuControl[] = [
-    { name: 'Forward', key: 'W / Arrow Up' },
-    { name: 'Back', key: 'S / Arrow Down' },
-    { name: 'Left', key: 'A / Arrow Left' },
-    { name: 'Right', key: 'D / Arrow Right' },
+    { name: 'Forward', key: 'W / ↑' },
+    { name: 'Back', key: 'S / ↓' },
+    { name: 'Left', key: 'A / ←' },
+    { name: 'Right', key: 'D / →' },
     { name: 'Jump', key: 'Space' },
     { name: 'Boost', key: 'Shift' },
-    { name: 'Lock / unlock pointer', key: 'P / Escape' },
-    { name: 'Toggle fullscreen', key: 'F / Escape' },
+    { name: 'Lock / unlock pointer', key: 'P' },
+    { name: 'Toggle fullscreen', key: 'F' },
 ];

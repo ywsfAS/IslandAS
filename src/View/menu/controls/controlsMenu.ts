@@ -1,6 +1,7 @@
 import { DEFAULT_CONTROLS_MENU_OPTIONS, MENU_CONTROLS } from './default';
 import { Menu } from '../menu';
 import type { MenuOptions } from '../types';
+import { createCardFooter, createKeyIcon } from '../../../view/cards/cardElements';
 
 export class ControlsMenu extends Menu {
     public constructor(options: Partial<MenuOptions> = {}) {
@@ -13,92 +14,57 @@ export class ControlsMenu extends Menu {
 
     protected override createContent(): HTMLElement {
         const panel = document.createElement('section');
-        Object.assign(panel.style, {
-            padding: '14px',
-            borderRadius: '8px',
-            backgroundColor: 'white',
-            color: '#263238',
-            fontFamily: '"Nunito", sans-serif',
-            fontSize: '13px',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
-        });
+        panel.className = 'island-card';
+        panel.setAttribute('aria-label', 'IslandAS controls');
 
-        const header = document.createElement('div');
-        Object.assign(header.style, {
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-        });
+        const header = document.createElement('header');
+        header.className = 'island-card__header';
+
+        const title = document.createElement('h1');
+        title.className = 'island-card__title';
+        title.textContent = 'IslandAS Controls';
 
         const closeButton = document.createElement('button');
         closeButton.type = 'button';
-        closeButton.textContent = '×';
-        closeButton.setAttribute('aria-label', 'Close controls');
+        closeButton.setAttribute('aria-label', 'Close');
         closeButton.dataset.cardClose = '';
-        Object.assign(closeButton.style, {
-            cursor: 'pointer',
-            backgroundColor: 'transparent',
-            outline: 'none',
-            border: 'none',
-            fontSize: '18px',
-        });
+        closeButton.className = 'island-card__close';
 
-        const title = document.createElement('h2');
-        title.textContent = 'IslandAS Controls';
-        Object.assign(title.style, {
-            margin: '0',
-            fontSize: '16px',
-            fontWeight: '600',
-        });
+        const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        closeIcon.setAttribute('width', '14');
+        closeIcon.setAttribute('height', '14');
+        closeIcon.setAttribute('viewBox', '0 0 14 14');
+        closeIcon.setAttribute('aria-hidden', 'true');
+        closeIcon.innerHTML = '<path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+        closeButton.append(closeIcon);
         header.append(title, closeButton);
 
         const intro = document.createElement('p');
+        intro.className = 'island-card__intro';
         intro.textContent = 'Use these controls to move around and explore the island.';
-        Object.assign(intro.style, {
-            margin: '8px 0 12px',
-            color: '#60717d',
-            fontSize: '12px',
-            lineHeight: '1.4',
-        });
 
         const list = document.createElement('ul');
-        Object.assign(list.style, {
-            display: 'grid',
-            gap: '6px',
-            margin: '0',
-            padding: '0',
-            listStyle: 'none',
-        });
+        list.className = 'island-card__list';
 
         for (const control of MENU_CONTROLS) {
             const item = document.createElement('li');
-            Object.assign(item.style, {
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '12px',
-                padding: '7px 9px',
-                borderRadius: '5px',
-                backgroundColor: '#f1f4f6',
-            });
+            item.className = 'island-card__item';
 
             const name = document.createElement('span');
+            name.className = 'island-card__action';
             name.textContent = control.name;
 
-            const key = document.createElement('span');
-            key.textContent = control.key;
-            Object.assign(key.style, {
-                color: '#60717d',
-                fontSize: '12px',
-                textAlign: 'right',
-            });
+            const keys = document.createElement('span');
+            keys.className = 'island-card__keys';
+            for (const keyLabel of control.key.split(' / ')) {
+                keys.append(createKeyIcon(keyLabel));
+            }
 
-            item.append(name, key);
+            item.append(name, keys);
             list.append(item);
         }
 
-        panel.append(header, intro, list);
+        panel.append(header, intro, list, createCardFooter());
         return panel;
     }
 }
