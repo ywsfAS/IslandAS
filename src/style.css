@@ -341,6 +341,125 @@ canvas #app {
     display: none;
 }
 
+.island-card {
+    position: relative;
+    padding: 24px;
+    border-radius: 16px;
+    background: #fff;
+    color: #111;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+.island-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.island-card__title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 32px;
+}
+
+.island-card__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -6px -12px -6px 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #111;
+    cursor: pointer;
+}
+
+.island-card__close:hover {
+    background: #f4f4f5;
+}
+
+.island-card__close:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 2px;
+}
+
+.island-card__intro {
+    margin: 8px 0 16px;
+    color: #5f6368;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.island-card__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.island-card__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 48px;
+    padding: 0 10px 0 12px;
+    border-radius: 10px;
+    background: #f4f4f5;
+}
+
+.island-card__action {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.island-card__keys {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 4px;
+}
+
+.island-card__keycap {
+    display: block;
+    flex: 0 0 auto;
+    height: 38px;
+    overflow: visible;
+}
+
+.island-card__footer {
+    margin: 12px auto 0;
+    padding-top: 12px;
+    color: #111;
+    text-align: center;
+}
+
+.island-card__ornament {
+    display: block;
+    width: 260px;
+    height: 30px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.island-card__brand {
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+    line-height: 20px;
+    padding-left: 0.2em;
+}
+
 @media (max-width: 480px) {
     .achievement-popup {
         top: 12px;
