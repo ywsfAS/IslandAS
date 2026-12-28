@@ -4,6 +4,7 @@ import { Zone } from "../zone";
 import { View } from "../../view";
 import type { Achievement } from "../../achievements/types";
 import { BlockPyramid } from "../../models/intro/blockPyramid/blockPyramid";
+import { MapBoard } from "../../models/mapBoard/mapBoard";
 import { setPosition } from "../utilities";
 
 const CENTER_ZONE_ACHIEVEMENT: Achievement = {
@@ -22,6 +23,7 @@ export class CenterZone extends Zone {
         this._blockPyramid = new BlockPyramid({
             position: setPosition(state.center, 10, 10),
         });
+        new MapBoard({ position: setPosition(state.center, 0, -25) });
     }
 
     public override onEnter(): void {
