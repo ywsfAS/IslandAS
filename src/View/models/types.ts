@@ -5,7 +5,9 @@ export interface ModelOptions {
     position: THREE.Vector3;
     rotation: THREE.Euler;
     scale: THREE.Vector3;
+    terrainYOffset?: number;
     grassExclusionRadius?: number;
+    grassExclusionMinScale?: number;
 }
 
 export type ModelInstanceOptions = Partial<

@@ -16,4 +16,5 @@ export interface GrassExclusionArea {
     x: number;
     z: number;
     radius: number;
+    minScale?: number;
 }

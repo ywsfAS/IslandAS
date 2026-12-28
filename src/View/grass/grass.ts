@@ -135,6 +135,12 @@ export class Grass {
             if (!Number.isFinite(area.radius) || area.radius <= 0) {
                 throw new RangeError('Grass exclusion radius must be a positive finite number.');
             }
+            if (
+                area.minScale !== undefined &&
+                (!Number.isFinite(area.minScale) || area.minScale < 0 || area.minScale > 1)
+            ) {
+                throw new RangeError('Grass exclusion minimum scale must be between 0 and 1.');
+            }
         }
         if (areas.length === 0) return;
 
@@ -181,8 +187,8 @@ export class Grass {
                         ? 0
                         : (distance - exclusion.radius) / fadeDistance;
                     const smoothFade = fade * fade * (3 - 2 * fade);
-                    const exclusionScale = this._exclusionMinScale +
-                        (1 - this._exclusionMinScale) * smoothFade;
+                    const minScale = exclusion.minScale ?? this._exclusionMinScale;
+                    const exclusionScale = minScale + (1 - minScale) * smoothFade;
                     bladeScale = Math.min(bladeScale, exclusionScale);
                 }
 

@@ -7,7 +7,7 @@ export const DEFAULT_CENTER_ZONE_CONFIGS: ZoneConfig = {
     subtitle: "Every journey has to start somewhere.",
 
     center: vec2.fromValues(0, 0),
-    radius: 25,
+    radius: 50,
     transitionRadius: 25,
     audioUrl: "/audio/screen-title.mp3",
     weather: "clear"

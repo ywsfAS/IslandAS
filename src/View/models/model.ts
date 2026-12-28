@@ -72,7 +72,7 @@ export abstract class Model {
 
             model.position.set(
                 this._options.position.x,
-                height,
+                height + (this._options.terrainYOffset ?? 0),
                 this._options.position.z
             );
             this._physicsActor?.syncFromObject();
@@ -275,6 +275,7 @@ export abstract class Model {
             x: this._options.position.x,
             z: this._options.position.z,
             radius,
+            minScale: this._options.grassExclusionMinScale,
         }]);
     }
 

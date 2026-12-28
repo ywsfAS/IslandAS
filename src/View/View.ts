@@ -25,6 +25,9 @@ import { Ribbon } from './ribbon/ribbon';
 import { Weather } from './weather/weather';
 import { DEFAULT_CLEAR_WEATHER_OPTIONS } from './weather/types/clear/default';
 import { AchievementSystem } from './achievements/achievementSystem';
+import { Controller } from './models/controller/controller';
+import { MiniController } from './models/miniController/miniController';
+import { RoundedController } from './models/roundedController/roundedController';
 export class View {
 
     private static instance: View;
@@ -89,6 +92,9 @@ export class View {
         this._achievements = new AchievementSystem();
         this._zoneManager = new ZoneManager();
         this._keyboard = new Keyboard();
+        new Controller();
+        new MiniController();
+        new RoundedController();
         this._headphone = new Headphone();
         const state = State.getInstance();
         this._fences = state.fences.map((fenceState) => new Fence(fenceState));
