@@ -10,7 +10,7 @@ import { Sky } from './sky/sky';
 import { Stand } from './stand/stand';
 import { cssRenderer } from './cssRenderer/cssRenderer';
 import { ControlsMenu } from './menu/controls/controlsMenu';
-import { Rocks } from './models/rocks/rocks';
+import { Stones } from './models/stones/stones';
 import { Raycaster } from './raycaster/raycaster';
 import { State } from '../state/state';
 import { Text } from './text/Text';
@@ -46,7 +46,7 @@ export class View {
     private readonly _weather: Weather;
     private readonly _stand: Stand;
     private readonly _menu: ControlsMenu;
-    private readonly _rocks: Rocks;
+    private readonly _worldStones: Stones[];
     private readonly _raycaster: Raycaster;
     private readonly _keyboard: Keyboard;
     private readonly _headphone: Headphone;
@@ -87,7 +87,15 @@ export class View {
         this._weather = new Weather(this._scene, this._camera.instance, this._sky, this._grass);
         this._stand = new Stand();
         this._menu = new ControlsMenu();
-        this._rocks = new Rocks();
+        this._worldStones = [
+            new Stones('world-flat'),
+            new Stones('world-hexagonal'),
+            new Stones('world-angular'),
+            new Stones('world-standing'),
+            new Stones('world-arch'),
+            new Stones('world-crystal'),
+            new Stones('world-classic'),
+        ];
         this._text = new Text();
         this._achievements = new AchievementSystem();
         this._zoneManager = new ZoneManager();
@@ -158,7 +166,9 @@ export class View {
         this._stand.update();
         this._sky.update();
         this._weather.update();
-        this._rocks.update();
+        for (const stones of this._worldStones) {
+            stones.update();
+        }
         this._raycaster.update();
         this._zoneManager.update();
         this._text.update();
