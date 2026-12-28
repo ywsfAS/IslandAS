@@ -50,7 +50,7 @@ export class Renderer {
 
         // dev section only
         if (!import.meta.env.DEV) return;
-        this.logInfo();
+        //this.logInfo();
     }
     private logInfo(): void {
         const { render, memory, programs } = this._renderer.info;

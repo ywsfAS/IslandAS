@@ -56,6 +56,8 @@ export class TerrainsState {
         const state = State.getInstance();
         this._player = state.player;
         this._physicsWorld = state.physics.world;
+        // Terrain discovery has one listener per active terrain-bound view.
+        this._events.setMaxListeners(0);
 
         const { maxIteration, subdivisions, lacunarity, persistence, baseEmplitude, power, frequency, verticalOffset } = DEFAULT_TERRAINS_CONFIGS;
 

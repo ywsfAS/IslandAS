@@ -52,7 +52,7 @@ export class IntroTree extends Model {
 
         mesh.material = new THREE.MeshStandardMaterial({
             ...DEFAULT_INTRO_TREE_MATERIAL,
-            map: this._type === "tree" ? undefined : this._introTexture,
+            ...(this._type === "tree" ? {} : { map: this._introTexture }),
         });
     }
 
@@ -116,6 +116,11 @@ export class IntroTree extends Model {
     }
 
     private readonly handleTerrain = (terrain: TerrainState): void => {
+        const containsTree = this._positions.some(position =>
+            terrain.contains(vec2.fromValues(position.x, position.z)),
+        );
+        if (!containsTree) return;
+
         if (terrain.isReady) {
             this.updateInstances();
         } else {

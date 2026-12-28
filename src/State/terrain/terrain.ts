@@ -43,6 +43,8 @@ export class TerrainState {
         this._id = options.id;
         this._size = options.size;
         this._center = vec2.fromValues(options.center[0], options.center[1]);
+        // A terrain can have many independent consumers waiting for its ready event.
+        this._events.setMaxListeners(0);
 
         this._precision = options.precision;
         this._terrains = options.terrains;

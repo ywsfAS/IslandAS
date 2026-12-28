@@ -46,7 +46,13 @@ export abstract class Model {
     }
 
     private async load(instances?: readonly ModelInstanceOptions[]): Promise<void> {
-        const gltf = await new GLTFLoader().loadAsync(this._options.asset);
+        const manager = new THREE.LoadingManager();
+        manager.setURLModifier(url =>
+            /(?:^|\/)Textures\/colormap\.png$/i.test(url)
+                ? "/textures/colormap.png"
+                : url,
+        );
+        const gltf = await new GLTFLoader(manager).loadAsync(this._options.asset);
         const model = gltf.scene;
         const anim = gltf.animations;
 
