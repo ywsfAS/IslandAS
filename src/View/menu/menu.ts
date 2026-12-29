@@ -96,7 +96,9 @@ export abstract class Menu extends InteractiveCard<MenuOptions> {
             borderRadius: '4px',
             backgroundColor: 'black',
             color: 'white',
-            fontSize: '17px',
+            fontSize: 'var(--font-size-title)',
+            fontFamily: 'var(--font-family-display)',
+            fontWeight: 'var(--font-weight-bold)',
             textAlign: 'center',
             whiteSpace: 'nowrap',
         });

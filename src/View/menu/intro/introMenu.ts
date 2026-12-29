@@ -18,8 +18,8 @@ export class IntroMenu extends Menu {
             borderRadius: '8px',
             backgroundColor: 'white',
             color: '#263238',
-            fontFamily: '"Nunito", sans-serif',
-            fontSize: '13px',
+            fontFamily: 'var(--font-family-body)',
+            fontSize: 'var(--font-size-body)',
             boxShadow: '0 4px 12px rgba(0, 0, 0, 0.2)',
         });
 
@@ -35,8 +35,9 @@ export class IntroMenu extends Menu {
         title.textContent = options.contentTitle ?? options.iconTitle;
         Object.assign(title.style, {
             margin: '0',
-            fontSize: '16px',
-            fontWeight: '600',
+            fontFamily: 'var(--font-family-display)',
+            fontSize: 'var(--font-size-title)',
+            fontWeight: 'var(--font-weight-bold)',
         });
 
         header.append(title);
@@ -46,7 +47,7 @@ export class IntroMenu extends Menu {
         Object.assign(message.style, {
             margin: '8px 0 0',
             color: '#60717d',
-            fontSize: '12px',
+            fontSize: 'var(--font-size-small)',
             lineHeight: '1.5',
         });
 

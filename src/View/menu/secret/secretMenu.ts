@@ -25,7 +25,7 @@ export class SecretMenu extends IntroMenu {
             display: "grid",
             gap: "8px",
             marginTop: "12px",
-            fontSize: "12px",
+            fontSize: "var(--font-size-small)",
         });
 
         const label = document.createElement("label");

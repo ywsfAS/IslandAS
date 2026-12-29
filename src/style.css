@@ -34,7 +34,7 @@
 
     /* Typography */
     --font-family-body: 'Nunito', sans-serif;
-    --font-family-display: 'Cinzel', serif;
+    --font-family-display: 'Amatic SC', cursive;
     --font-size-caption: 10px;
     --font-size-small: 12px;
     --font-size-label: 13px;
@@ -219,8 +219,7 @@ canvas #app {
 }
 
 .zt-sub {
-    font: var(--font-weight-regular) var(--font-size-zone-subtitle) var(--font-family-display);
-    font-weight: var(--font-weight-bold);
+    font: var(--font-weight-bold) var(--font-size-zone-subtitle) var(--font-family-display);
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
     color: var(--color-ink);
@@ -332,7 +331,7 @@ canvas #app {
     color: var(--color-surface);
 
     letter-spacing: var(--tracking-button);
-    font-family: var(--font-family-body);
+    font-family: var(--font-family-display);
     font-size: var(--font-size-action);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-tight);
@@ -529,8 +528,9 @@ canvas #app {
 
 .island-card__title {
     margin: 0;
+    font-family: var(--font-family-display);
     font-size: var(--font-size-heading);
-    font-weight: var(--font-weight-extrabold);
+    font-weight: var(--font-weight-bold);
     line-height: var(--line-height-heading);
 }
 
