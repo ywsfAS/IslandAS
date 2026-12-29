@@ -6,8 +6,22 @@ import type { TerrainsState } from '../../state/terrains/terrains';
 import { vec2 } from 'gl-matrix';
 import { State } from '../../state/state';
 import type { TerrainState } from '../../state/terrain/terrain';
-import { PhysicsActor, type PhysicsBodyMode } from '../physics/physicsActor';
+import { PhysicsActor, type PhysicsActorOptions, type PhysicsBodyMode } from '../physics/physicsActor';
 import type { GrassExclusionArea } from '../grass/types';
+
+type ResolvedModelInstance = Required<Pick<ModelInstanceOptions, 'position' | 'rotation' | 'scale'>>
+    & Pick<ModelInstanceOptions, 'grassExclusionRadius'>;
+
+interface InstancedMeshEntry {
+    mesh: THREE.InstancedMesh;
+    sourceMatrix: THREE.Matrix4;
+}
+
+interface InstancedPhysicsActor {
+    actor: PhysicsActor;
+    index: number;
+    object: THREE.Group;
+}
 
 export abstract class Model {
     protected readonly _scene: THREE.Scene;
@@ -18,6 +32,13 @@ export abstract class Model {
     protected readonly _terrains: TerrainsState;
     private _physicsActor?: PhysicsActor;
     private _physicsMode?: PhysicsBodyMode;
+    private readonly _usesInstances: boolean;
+    private _instances: ResolvedModelInstance[] = [];
+    private _instancedMeshes: InstancedMeshEntry[] = [];
+    private _instancePhysicsMode?: PhysicsBodyMode;
+    private _instancePhysicsOptions: PhysicsActorOptions = {};
+    private readonly _instancePhysicsActors: InstancedPhysicsActor[] = [];
+    private _physicsOptions: PhysicsActorOptions = {};
     protected readonly _introTexture = new THREE.TextureLoader().load("/textures/colormap.png", (texture) => {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.flipY = false;
@@ -28,6 +49,8 @@ export abstract class Model {
         options: Partial<Omit<ModelOptions, 'asset'>> = {},
         instances?: readonly ModelInstanceOptions[],
     ) {
+        const modelInstances = instances ?? options.instances ?? defaults.instances;
+        this._usesInstances = modelInstances !== undefined;
         this._scene = View.getInstance().scene;
         this._options = {
             ...defaults,
@@ -36,11 +59,15 @@ export abstract class Model {
             rotation: options.rotation?.clone() ?? defaults.rotation.clone(),
             scale: options.scale?.clone() ?? defaults.scale.clone(),
         };
+        this._physicsMode = this._options.physics?.mode;
+        this._physicsOptions = this._options.physics ?? {};
+        this._instancePhysicsMode = this._options.instancePhysics?.mode;
+        this._instancePhysicsOptions = this._options.instancePhysics ?? {};
 
         const state = State.getInstance();
         this._terrains = state.Terrains;
 
-        this.load(instances).catch((error: unknown) => {
+        this.load(modelInstances).catch((error: unknown) => {
             console.error(`Failed to load model: ${this._options.asset}`, error);
         });
     }
@@ -131,12 +158,15 @@ export abstract class Model {
 
         model.updateMatrixWorld(true);
 
-        const instances = instanceOptions.map(options => ({
-            position: options.position?.clone() ?? this._options.position.clone(),
+        const instances: ResolvedModelInstance[] = instanceOptions.map(options => ({
+            position: options.offset
+                ? this._options.position.clone().add(options.offset)
+                : options.position?.clone() ?? this._options.position.clone(),
             rotation: options.rotation?.clone() ?? this._options.rotation.clone(),
             scale: options.scale?.clone() ?? this._options.scale.clone(),
             grassExclusionRadius: options.grassExclusionRadius ?? this._options.grassExclusionRadius,
         }));
+        this._instances = instances;
         const group = new THREE.Group();
         const sourceMeshes: THREE.Mesh[] = [];
 
@@ -179,6 +209,7 @@ export abstract class Model {
             mesh.computeBoundingSphere();
 
             group.add(mesh);
+            this._instancedMeshes.push({ mesh, sourceMatrix });
             this.registerTerrainPlacement(mesh, instances, sourceMatrix);
         }
 
@@ -193,6 +224,7 @@ export abstract class Model {
                     radius: instance.grassExclusionRadius,
                 }]
         ));
+        this.createInstancePhysicsActors();
         this.addToScene();
     }
 
@@ -240,6 +272,16 @@ export abstract class Model {
                     if (height === undefined) continue;
 
                     this.setInstanceMatrix(mesh, index, instance, sourceMatrix, height);
+                    const physicsActor = this._instancePhysicsActors.find(actor => actor.index === index);
+                    if (physicsActor) {
+                        physicsActor.object.position.set(
+                            instance.position.x,
+                            instance.position.y + height,
+                            instance.position.z,
+                        );
+                        physicsActor.actor.syncFromObject();
+                        this.updateInstancePhysicsMatrix(physicsActor);
+                    }
                     changed = true;
                 }
 
@@ -283,18 +325,84 @@ export abstract class Model {
         View.getInstance().grass.addExclusionAreas(areas);
     }
 
-    public enablePhysics(mode: PhysicsBodyMode): void {
+    public enablePhysics(mode: PhysicsBodyMode, options: PhysicsActorOptions = {}): void {
         if (this._physicsMode && this._physicsMode !== mode) {
             throw new Error('A model physics mode cannot be changed after it is enabled.');
         }
 
         this._physicsMode = mode;
+        this._physicsOptions = options;
         this.createPhysicsActor();
+    }
+
+    public enableInstancePhysics(mode: PhysicsBodyMode, options: PhysicsActorOptions = {}): void {
+        if (!this._usesInstances) {
+            throw new Error('Per-instance physics requires an instanced model.');
+        }
+        if (this._instancePhysicsMode && this._instancePhysicsMode !== mode) {
+            throw new Error('An instance physics mode cannot be changed after it is enabled.');
+        }
+
+        this._instancePhysicsMode = mode;
+        this._instancePhysicsOptions = options;
+        this.createInstancePhysicsActors();
     }
 
     private createPhysicsActor(): void {
         if (!this._physicsActor && this._physicsMode && this._group) {
-            this._physicsActor = new PhysicsActor(this._group, this._physicsMode);
+            this._physicsActor = new PhysicsActor(this._group, this._physicsMode, this._physicsOptions);
+        }
+    }
+
+    private createInstancePhysicsActors(): void {
+        const mode = this._instancePhysicsMode;
+        if (!mode || this._instances.length === 0 || this._instancedMeshes.length === 0) {
+            return;
+        }
+
+        for (let index = this._instancePhysicsActors.length; index < this._instances.length; index++) {
+            const instance = this._instances[index];
+            const object = new THREE.Group();
+            object.position.copy(instance.position);
+            object.position.y += this.getTerrainHeight(instance.position);
+            object.rotation.copy(instance.rotation);
+            object.scale.copy(instance.scale);
+
+            for (const entry of this._instancedMeshes) {
+                const mesh = new THREE.Mesh(entry.mesh.geometry, entry.mesh.material);
+                mesh.matrixAutoUpdate = false;
+                mesh.matrix.copy(entry.sourceMatrix);
+                object.add(mesh);
+            }
+
+            const physicsActor: InstancedPhysicsActor = {
+                actor: new PhysicsActor(object, mode, this._instancePhysicsOptions),
+                index,
+                object,
+            };
+            this._instancePhysicsActors.push(physicsActor);
+            this.updateInstancePhysicsMatrix(physicsActor);
+        }
+    }
+
+    private getTerrainHeight(position: THREE.Vector3): number {
+        const terrainPosition = vec2.fromValues(position.x, position.z);
+        for (const terrain of this._terrains.terrains.values()) {
+            if (!terrain.contains(terrainPosition) || !terrain.isReady) continue;
+            return terrain.getHeight(terrainPosition) ?? 0;
+        }
+        return 0;
+    }
+
+    private updateInstancePhysicsMatrix(physicsActor: InstancedPhysicsActor): void {
+        physicsActor.object.updateMatrix();
+        for (const entry of this._instancedMeshes) {
+            entry.mesh.setMatrixAt(
+                physicsActor.index,
+                physicsActor.object.matrix.clone().multiply(entry.sourceMatrix),
+            );
+            entry.mesh.instanceMatrix.needsUpdate = true;
+            entry.mesh.computeBoundingSphere();
         }
     }
 
@@ -303,6 +411,12 @@ export abstract class Model {
     }
     public update() {
         this._physicsActor?.update();
+        if (this._instancePhysicsMode !== 'dynamic') return;
+
+        for (const physicsActor of this._instancePhysicsActors) {
+            physicsActor.actor.update();
+            this.updateInstancePhysicsMatrix(physicsActor);
+        }
     }
 
     protected setMeshMaterial(mesh: THREE.Mesh): void {
