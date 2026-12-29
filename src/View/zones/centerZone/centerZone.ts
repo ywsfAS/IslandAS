@@ -3,43 +3,53 @@ import type { CenterZoneState } from "../../../state/zones/centerZone/centerZone
 import type { ZoneParams } from "../types";
 import { Zone } from "../zone";
 import { View } from "../../view";
-import type { Achievement } from "../../achievements/types";
 import { BlockPyramid } from "../../models/intro/blockPyramid/blockPyramid";
 import { MapBoard } from "../../models/mapBoard/mapBoard";
 import { CenterSign } from "../../models/signs/sign";
 import { setPosition } from "../utilities";
+import type { Model } from '../../models/model';
+import { Keyboard } from '../../models/keyboard/keyboard';
+import { Controller } from '../../models/controller/controller';
+import { Headphone } from '../../models/headphone/headphone';
+import { MiniController } from '../../models/miniController/miniController';
+import { RoundedController } from '../../models/roundedController/roundedController';
+import { SIGNS, CENTER_ZONE_ACHIEVEMENT } from './default';
+import { JukeBox } from '../../models/jukebox/jukebox';
+import { Lantern } from '../../models/lantern/lantern';
+import { LampPost } from '../../models/lampPost/lampPost';
 
-const CENTER_ZONE_ACHIEVEMENT: Achievement = {
-    id: 'zone-heart-of-the-island',
-    title: 'The Heart of the Island',
-    description: "You found the island's starting point.",
-    iconClassName: 'fa-solid fa-compass',
-    points: 10,
-};
 
 export class CenterZone extends Zone {
     private readonly _blockPyramid: BlockPyramid;
+    private readonly _models: Model[];
 
     constructor(state: CenterZoneState, options?: Partial<ZoneParams>) {
         super(state, options);
         this._blockPyramid = new BlockPyramid({
-            position: setPosition(state.center, 10, 10),
+            position: setPosition(state.center, 40, 40),
         });
-        new MapBoard({ position: setPosition(state.center, 0, -25) });
 
-        const signs = [
-            { type: 'heart', x: -20, z: 10, yaw: 0 },
-            { type: 'introduction', x: -10, z: 10, yaw: 0 },
-            { type: 'contact', x: 0, z: 10, yaw: Math.PI / 2 },
-            { type: 'playground', x: 10, z: 10, yaw: Math.PI },
-            { type: 'workshop', x: 20, z: 10, yaw: -Math.PI / 2 },
-        ] as const;
+        this._models = [
+            new MapBoard({ position: setPosition(state.center, 0, -25) }),
+            new Keyboard(),
+            new Controller(),
+            new MiniController(),
+            new RoundedController(),
+            new Headphone(),
+            new JukeBox(),
+            new Lantern(),
+            new LampPost(),
+        ]
 
-        for (const sign of signs) {
-            new CenterSign(sign.type, {
-                position: setPosition(state.center, sign.x, sign.z),
-                rotation: new THREE.Euler(0, sign.yaw, 0),
-            });
+
+        // register all the signes
+        for (const sign of SIGNS) {
+            this._models.push(
+                new CenterSign(sign.type, {
+                    position: setPosition(state.center, sign.x, sign.z),
+                    rotation: new THREE.Euler(0, sign.yaw, 0),
+                })
+            );
         }
     }
 

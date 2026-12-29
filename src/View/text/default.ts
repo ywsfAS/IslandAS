@@ -18,6 +18,6 @@ export const DEFAULT_TEXT_CONFIGS: TextOptions = {
         fog: false,
         toneMapped: false
     },
-    initPosition: new THREE.Vector3(0, 0, -10),
+    initPosition: new THREE.Vector3(0, 0, -40),
     initRotation: new THREE.Vector3(Math.PI, Math.PI, Math.PI),
 }

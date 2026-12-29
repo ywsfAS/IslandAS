@@ -12,4 +12,6 @@ export class Headphone extends Model {
         const menuPosition = new THREE.Vector3(modelPosition.x + 4, modelPosition.y + 4, modelPosition.z);
         new MusicMenu({ position: menuPosition });
     }
+    public override setMeshMaterial(mesh: THREE.Mesh): void {
+    }
 }

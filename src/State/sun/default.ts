@@ -12,7 +12,7 @@ export const DEFAULT_SUN_CONFIG: SunStateOptions = {
     radius: 60,
     initAngle: 0,
     initOrbitSpeed: .1,
-    orbitRadius: 500,
+    orbitRadius: 1000,
     center: vec3.fromValues(0, 0, 0)
 
 

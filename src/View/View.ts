@@ -5,7 +5,6 @@ import { Player } from './player/player';
 import { Grass } from './grass/grass';
 import { Terrains } from './terrains/terrains';
 import { Sun } from './sun/sun';
-import { Water } from './water/water';
 import { Sky } from './sky/sky';
 import { Stand } from './stand/stand';
 import { cssRenderer } from './cssRenderer/cssRenderer';
@@ -14,9 +13,7 @@ import { Stones } from './models/stones/stones';
 import { Raycaster } from './raycaster/raycaster';
 import { State } from '../state/state';
 import { Text } from './text/Text';
-import { Keyboard } from './models/keyboard/keyboard';
 import { ZoneManager } from './zones/zoneManager';
-import { Headphone } from './models/headphone/headphone';
 import { Fence } from './fences/fence';
 import { Bush } from './bush/bush';
 import { Tree } from './models/tree/tree';
@@ -25,9 +22,6 @@ import { Ribbon } from './ribbon/ribbon';
 import { Weather } from './weather/weather';
 import { DEFAULT_CLEAR_WEATHER_OPTIONS } from './weather/types/clear/default';
 import { AchievementSystem } from './achievements/achievementSystem';
-import { Controller } from './models/controller/controller';
-import { MiniController } from './models/miniController/miniController';
-import { RoundedController } from './models/roundedController/roundedController';
 export class View {
 
     private static instance: View;
@@ -41,15 +35,12 @@ export class View {
     private readonly _grass: Grass;
     private readonly _terrains: Terrains;
     private readonly _sun: Sun;
-    private readonly _water: Water;
     private readonly _sky: Sky;
     private readonly _weather: Weather;
     private readonly _stand: Stand;
     private readonly _menu: ControlsMenu;
     private readonly _worldStones: Stones[];
     private readonly _raycaster: Raycaster;
-    private readonly _keyboard: Keyboard;
-    private readonly _headphone: Headphone;
     private readonly _tree: Tree;
     private readonly _zoneManager: ZoneManager;
     private readonly _fences: Fence[];
@@ -99,11 +90,6 @@ export class View {
         this._text = new Text();
         this._achievements = new AchievementSystem();
         this._zoneManager = new ZoneManager();
-        this._keyboard = new Keyboard();
-        new Controller();
-        new MiniController();
-        new RoundedController();
-        this._headphone = new Headphone();
         const state = State.getInstance();
         this._fences = state.fences.map((fenceState) => new Fence(fenceState));
         this._bushes = new Bush();
@@ -156,7 +142,6 @@ export class View {
     }
 
     public update() {
-        //this._water.update();
         this._grass.update();
         this._sun.update();
         this._bushes.update();
