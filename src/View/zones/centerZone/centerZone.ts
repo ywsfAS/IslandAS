@@ -17,6 +17,7 @@ import { SIGNS, CENTER_ZONE_ACHIEVEMENT } from './default';
 import { JukeBox } from '../../models/jukebox/jukebox';
 import { Lantern } from '../../models/lantern/lantern';
 import { LampPost } from '../../models/lampPost/lampPost';
+import { Crat } from '../../models/crat/crat';
 
 
 export class CenterZone extends Zone {
@@ -39,6 +40,7 @@ export class CenterZone extends Zone {
             new JukeBox(),
             new Lantern(),
             new LampPost(),
+            new Crat(),
         ]
 
 
