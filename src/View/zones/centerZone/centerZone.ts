@@ -18,6 +18,7 @@ import { JukeBox } from '../../models/jukebox/jukebox';
 import { Lantern } from '../../models/lantern/lantern';
 import { LampPost } from '../../models/lampPost/lampPost';
 import { Crat } from '../../models/crat/crat';
+import { Platform } from '../../models/platforms/platform';
 
 
 export class CenterZone extends Zone {
@@ -41,6 +42,7 @@ export class CenterZone extends Zone {
             new Lantern(),
             new LampPost(),
             new Crat(),
+            new Platform({ variant: 'irregular' })
         ]
 
 
