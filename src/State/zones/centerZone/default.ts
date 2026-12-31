@@ -9,6 +9,6 @@ export const DEFAULT_CENTER_ZONE_CONFIGS: ZoneConfig = {
     center: vec2.fromValues(0, 0),
     radius: 80,
     transitionRadius: 25,
-    audioUrl: "/audio/screen-title.mp3",
+    audioUrl: "/audio/heart.mp3",
     weather: "clear"
 };

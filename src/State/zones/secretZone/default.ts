@@ -7,6 +7,6 @@ export const DEFAULT_SECRET_ZONE_CONFIGS: ZoneConfig = {
     center: vec2.fromValues(200, 200),
     radius: 50,
     transitionRadius: 25,
-    audioUrl: "/audio/screen-title.mp3",
+    audioUrl: "/audio/secret.mp3",
     weather: "clear",
 };

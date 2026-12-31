@@ -40,7 +40,7 @@ export class State {
     private readonly _bushes: BushesState;
     private readonly _rocks: RocksState;
     private _mainAudioControls!: AudioControls;
-    private _mainAudioPath = "/audio/exploration-joy.mp3";
+    private _mainAudioPath = "/audio/global.mp3";
     private _mainAudioVolume = 0;
     private _zoneAudioVolume = 0;
 
