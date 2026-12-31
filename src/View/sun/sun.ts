@@ -101,9 +101,10 @@ export class Sun {
         this._light.position.set(position[0], position[1], position[2]);
 
         // update the light direction vector
-        this._lightDirection.subVectors(
-            new THREE.Vector3(position[0], position[1], position[2]),
-            new THREE.Vector3(center[0], center[1], center[2])
+        this._lightDirection.set(
+            position[0] - center[0],
+            position[1] - center[1],
+            position[2] - center[2]
         ).normalize();
 
         const daylight = THREE.MathUtils.smoothstep(this._lightDirection.y, -0.08, 0.35);
