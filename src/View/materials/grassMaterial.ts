@@ -8,6 +8,7 @@ export default function createGrassMaterial() {
     const material = new THREE.ShaderMaterial({
 
         uniforms: {
+            ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
             ...createFogUniforms(),
             uTime: { value: null },
             uPlayerPosition: { value: null },
@@ -27,6 +28,7 @@ export default function createGrassMaterial() {
         },
         vertexShader: vertexShader,
         fragmentShader: fragementShader,
+        lights: true,
         side: THREE.DoubleSide,
         fog: true,
 

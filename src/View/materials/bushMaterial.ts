@@ -14,7 +14,9 @@ export function createBushMaterial(params: BushMaterialParams): THREE.ShaderMate
     return new THREE.ShaderMaterial({
         vertexShader,
         fragmentShader,
+        lights: true,
         uniforms: {
+            ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),
             ...createFogUniforms(),
             uLightDirection: { value: new THREE.Vector3(0, 1, 0) },
             uSunIntensity: { value: 0 },

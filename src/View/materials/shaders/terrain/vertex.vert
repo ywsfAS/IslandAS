@@ -7,14 +7,16 @@ uniform float uFresnelOffset;
 
 varying vec3 vColor;
 
+#include <common>
+#include <shadowmap_pars_vertex>
 #include <fog_pars_vertex>
 #include "../utilities/getSunReflection.glsl";
 
 void main(){
     
-    vec4 modelPosition = modelMatrix * vec4(position,1.0);
+    vec4 worldPosition = modelMatrix * vec4(position,1.0);
 
-    vec4 mvPosition = viewMatrix * modelPosition;
+    vec4 mvPosition = viewMatrix * worldPosition;
     gl_Position = projectionMatrix * mvPosition;
 
     vec3 lightDirection = normalize(uDirectionLight);
@@ -28,12 +30,14 @@ void main(){
     color *= brightness;
 
     // Soft fresnel sheen
-    vec3 viewDir = normalize(modelPosition.xyz - cameraPosition);
+    vec3 viewDir = normalize(worldPosition.xyz - cameraPosition);
     float fresnel = pow(uFresnelOffset + dot(viewDir, worldNormal), uFresnelPower);
     color += uSunColor * fresnel * 0.25 ;
 
 
     vColor = color;
 
+    vec3 transformedNormal = normalize(normalMatrix * normal);
+    #include <shadowmap_vertex>
     #include <fog_vertex>
 }

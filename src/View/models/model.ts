@@ -125,6 +125,8 @@ export abstract class Model {
 
         model.traverse(object => {
             if (object instanceof THREE.Mesh) {
+                object.castShadow = true;
+                object.receiveShadow = true;
                 this.setMeshMaterial(object);
                 const materials = Array.isArray(object.material)
                     ? object.material
@@ -198,8 +200,8 @@ export abstract class Model {
                 instances.length,
             );
             mesh.name = sourceMesh.name;
-            mesh.castShadow = sourceMesh.castShadow;
-            mesh.receiveShadow = sourceMesh.receiveShadow;
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
             mesh.renderOrder = sourceMesh.renderOrder;
 
             for (let index = 0; index < instances.length; index++) {

@@ -26,10 +26,12 @@ export class Keyboard extends Model {
     protected override setMeshMaterial(mesh: THREE.Mesh): void {
         if (!CONTROL_KEYS.has(mesh.name)) return;
 
-        mesh.material = new THREE.MeshBasicMaterial({
+        mesh.material = new THREE.MeshStandardMaterial({
             color: 0x0088aa,
-            fog: false,
+            emissive: 0x0088aa,
+            emissiveIntensity: 6,
             toneMapped: false,
+            fog: false,
         });
     }
 }

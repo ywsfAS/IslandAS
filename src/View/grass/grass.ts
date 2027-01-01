@@ -295,6 +295,7 @@ export class Grass {
 
         const mesh = new THREE.Mesh(geometry, material);
         mesh.frustumCulled = false;
+        mesh.receiveShadow = true;
         const playerChunkX = Math.floor(
             (this._player.position.cur.x + terrainState.size / 2) / terrainState.size
         );

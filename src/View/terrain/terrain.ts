@@ -95,6 +95,7 @@ export class Terrain {
         this._material.uniforms.uSunColor.value = this._sun.color;
 
         this._mesh = new THREE.Mesh(this._geometry, this._material);
+        this._mesh.receiveShadow = true;
         this._scene.add(this._mesh);
     }
     private dispose() {

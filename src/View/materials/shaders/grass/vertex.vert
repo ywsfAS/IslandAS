@@ -16,6 +16,8 @@ uniform float uFresnelPower;
 attribute vec2 center;
 varying vec3 vColor;
 
+#include <common>
+#include <shadowmap_pars_vertex>
 #include <fog_pars_vertex>
 #include "../utilities/pivot.glsl";
 #include "../utilities/grassAttenuation.glsl";
@@ -95,5 +97,6 @@ void main()
 
     vec4 mvPosition = viewMatrix * worldPosition;
     gl_Position = projectionMatrix * mvPosition;
+    #include <shadowmap_vertex>
     #include <fog_vertex>
 }

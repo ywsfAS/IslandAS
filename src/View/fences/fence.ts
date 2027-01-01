@@ -111,6 +111,10 @@ export class Fence {
             this._material,
             railCount * 2,
         );
+        posts.castShadow = true;
+        posts.receiveShadow = true;
+        rails.castShadow = true;
+        rails.receiveShadow = true;
 
         let postIndex = 0;
         let railIndex = 0;

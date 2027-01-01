@@ -146,6 +146,8 @@ export class Stones extends Model {
             worldState.maxCount,
         );
         this._mesh.count = 0;
+        this._mesh.castShadow = true;
+        this._mesh.receiveShadow = true;
         this._mesh.frustumCulled = false;
         this._scene.add(this._mesh);
         this._physicsBody = State.getInstance().physics.world.createRigidBody(

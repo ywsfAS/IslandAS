@@ -135,6 +135,10 @@ export class Tree extends Model {
         const instanceFoliage = new InstancedMesh(foliage.geometry, foliage.material, this._state.maxCount);
         const instanceTrunk = new InstancedMesh(trunk.geometry, trunk.material, this._state.maxCount);
 
+        instanceFoliage.castShadow = true;
+        instanceFoliage.receiveShadow = true;
+        instanceTrunk.castShadow = true;
+        instanceTrunk.receiveShadow = true;
         instanceFoliage.frustumCulled = false;
         instanceTrunk.frustumCulled = false;
 

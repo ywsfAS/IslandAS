@@ -72,6 +72,8 @@ export class IntroTree extends Model {
                 object.material,
                 this._positions.length,
             );
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
             mesh.frustumCulled = false;
             this._scene.add(mesh);
             this._instances.push({

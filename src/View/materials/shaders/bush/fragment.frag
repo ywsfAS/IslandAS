@@ -11,7 +11,11 @@ varying vec2 vUv;
 varying float vTone;
 varying float vDepth;
 varying float vNormalizedHeight;
+uniform bool receiveShadow;
 
+#include <common>
+#include <shadowmap_pars_fragment>
+#include <shadowmask_pars_fragment>
 #include <fog_pars_fragment>
 #include "../utilities/getSunReflection.glsl";
 
@@ -42,6 +46,9 @@ void main() {
     float sunStrength = clamp(uSunIntensity / 5.0, 0.0, 1.0);
     vec3 dayTint = mix(vec3(1.0), uSunColor, 0.35);
     color *= mix(vec3(0.55), dayTint, sunStrength * daylight);
+
+    float shadow = getShadowMask();
+    color *= mix(0.35, 1.0, shadow);
 
     gl_FragColor = vec4(color, 1.0);
     #include <fog_fragment>

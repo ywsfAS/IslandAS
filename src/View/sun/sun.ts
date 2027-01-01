@@ -63,7 +63,7 @@ export class Sun {
         this._light.shadow.camera.top = 60;
         this._light.shadow.camera.bottom = -60;
         this._light.shadow.camera.near = 0.5;
-        this._light.shadow.camera.far = 500;
+        this._light.shadow.camera.far = 1500;
         this._light.shadow.camera.updateProjectionMatrix();
         this._light.shadow.bias = -0.0001;
 

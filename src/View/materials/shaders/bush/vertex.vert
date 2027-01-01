@@ -9,6 +9,8 @@ varying float vTone;
 varying float vDepth;
 varying float vNormalizedHeight;
 
+#include <common>
+#include <shadowmap_pars_vertex>
 #include <fog_pars_vertex>
 
 void main() {
@@ -25,5 +27,7 @@ void main() {
 
     vec4 mvPosition = viewMatrix * worldPosition;
     gl_Position = projectionMatrix * mvPosition;
+    vec3 transformedNormal = normalize(mat3(viewMatrix) * vWorldNormal);
+    #include <shadowmap_vertex>
     #include <fog_vertex>
 }
