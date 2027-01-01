@@ -11,9 +11,9 @@ varying vec2 vUv;
 varying float vTone;
 varying float vDepth;
 varying float vNormalizedHeight;
-uniform bool receiveShadow;
 
 #include <common>
+#include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 #include <fog_pars_fragment>
@@ -49,6 +49,14 @@ void main() {
 
     float shadow = getShadowMask();
     color *= mix(0.35, 1.0, shadow);
+    #if NUM_HEMI_LIGHTS > 0
+        for (int i = 0; i < NUM_HEMI_LIGHTS; i++) {
+            color += getHemisphereLightIrradiance(
+                hemisphereLights[i],
+                normal
+            ) * 0.15;
+        }
+    #endif
 
     gl_FragColor = vec4(color, 1.0);
     #include <fog_fragment>

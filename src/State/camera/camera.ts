@@ -66,7 +66,10 @@ export class CameraState {
 
             const normilized = this._viewport.normilize(cursor.origin);
             this._phi -= normilized.y * 3;
-            this._theta -= normilized.x * 3;
+            const fullTurn = Math.PI * 2;
+            this._theta = (
+                (this._theta - normilized.x * 3) % fullTurn + fullTurn
+            ) % fullTurn;
 
             // clap value in the accpeted range
             this._phi = Math.min(Math.max(this._phi, this._minPhi), this._maxPhi);

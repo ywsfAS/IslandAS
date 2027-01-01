@@ -15,7 +15,6 @@ import { State } from '../state/state';
 import { Text } from './text/Text';
 import { ZoneManager } from './zones/zoneManager';
 import { Fence } from './fences/fence';
-import { Bush } from './bush/bush';
 import { Tree } from './models/tree/tree';
 import { Cards } from './cards/cards';
 import { Ribbon } from './ribbon/ribbon';
@@ -44,7 +43,6 @@ export class View {
     private readonly _tree: Tree;
     private readonly _zoneManager: ZoneManager;
     private readonly _fences: Fence[];
-    private readonly _bushes: Bush;
     private readonly _cards: Cards;
     private readonly _ribbons: Ribbon;
     private readonly _text: Text;
@@ -92,7 +90,6 @@ export class View {
         this._zoneManager = new ZoneManager();
         const state = State.getInstance();
         this._fences = state.fences.map((fenceState) => new Fence(fenceState));
-        this._bushes = new Bush();
         this._ribbons = new Ribbon();
         this._tree = new Tree();
 
@@ -122,9 +119,6 @@ export class View {
     get sun() {
         return this._sun;
     }
-    get water() {
-        return this._water;
-    }
     get stand() {
         return this._stand;
     }
@@ -144,7 +138,6 @@ export class View {
     public update() {
         this._grass.update();
         this._sun.update();
-        this._bushes.update();
         this._tree.update();
         this._player.update();
         this._camera.update();

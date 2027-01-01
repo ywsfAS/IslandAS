@@ -9,10 +9,10 @@ export const DEFAULT_SUN_CONFIG: SunStateOptions = {
     initColor: vec3.fromValues(1, 1, 1),
 
     intensity: 4,
-    radius: 60,
+    radius: 90,
     initAngle: 0,
     initOrbitSpeed: .1,
-    orbitRadius: 1000,
+    orbitRadius: 1500,
     center: vec3.fromValues(0, 0, 0)
 
 

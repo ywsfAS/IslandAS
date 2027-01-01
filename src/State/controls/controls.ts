@@ -14,6 +14,7 @@ export class Controls {
     private readonly _events = new EventEmitter();
     private readonly _cursor: Cursor;
     private readonly _canvas: HTMLCanvasElement | null;
+    private readonly _savedCursorPosition = new Vector2();
     private _pointerLocked = false;
 
     constructor() {
@@ -37,6 +38,9 @@ export class Controls {
     }
     get cursor() {
         return this._cursor;
+    }
+    get pointerLocked() {
+        return this._pointerLocked;
     }
 
     private resetKeysDown(): void {
@@ -131,7 +135,12 @@ export class Controls {
         this._cursor.origin.set(0, 0);
 
         if (this._pointerLocked) {
+            this._savedCursorPosition.copy(this._cursor.position);
             this._cursor.position.set(window.innerWidth / 2, window.innerHeight / 2);
+            document.body.style.cursor = 'none';
+        } else {
+            this._cursor.position.copy(this._savedCursorPosition);
+            document.body.style.cursor = '';
         }
     }
     private toggleFullscreen(): void {

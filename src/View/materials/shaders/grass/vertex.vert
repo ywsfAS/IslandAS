@@ -15,6 +15,7 @@ uniform float uFresnelPower;
 
 attribute vec2 center;
 varying vec3 vColor;
+varying vec3 vWorldNormal;
 
 #include <common>
 #include <shadowmap_pars_vertex>
@@ -58,6 +59,7 @@ void main()
         2.0 * uGrassDistance + uHeightMapTexelSize,
         forwardHeight - backwardHeight
     ));
+    vWorldNormal = normalize(mat3(modelMatrix) * terrainNormal);
     float slope = 1.0 - abs(terrainNormal.y);
 
     // attenuation = 0 means too far

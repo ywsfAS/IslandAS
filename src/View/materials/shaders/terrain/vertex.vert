@@ -6,6 +6,7 @@ uniform float uFresnelPower;
 uniform float uFresnelOffset;
 
 varying vec3 vColor;
+varying vec3 vWorldNormal;
 
 #include <common>
 #include <shadowmap_pars_vertex>
@@ -21,6 +22,7 @@ void main(){
 
     vec3 lightDirection = normalize(uDirectionLight);
     vec3 worldNormal = normalize(mat3(modelMatrix[0].xyz,modelMatrix[1].xyz,modelMatrix[2].xyz) * normal);
+    vWorldNormal = worldNormal;
     vec3 defaultColor = vec3(0.52, 0.65, 0.26) /1.2;
     vec3 color = defaultColor;
 

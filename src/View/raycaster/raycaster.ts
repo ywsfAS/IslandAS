@@ -12,7 +12,6 @@ export class Raycaster {
     private readonly _objs = new Map<string, THREE.Object3D>();
     private readonly _idsByObject = new Map<THREE.Object3D, string>();
     private _hoveredIds = new Set<string>();
-    private _pointerOverObject = false;
     private readonly _events: EventEmitter = new EventEmitter();
 
     private readonly _controls: Controls;
@@ -110,9 +109,13 @@ export class Raycaster {
         this._hoveredIds = new Set(intersectionsById.keys());
 
         const pointerOverObject = intersectionsById.size > 0;
-        if (pointerOverObject !== this._pointerOverObject) {
-            this._pointerOverObject = pointerOverObject;
-            document.body.style.cursor = pointerOverObject ? 'pointer' : '';
+        const cursor = this._controls.pointerLocked
+            ? 'none'
+            : pointerOverObject
+                ? 'pointer'
+                : '';
+        if (document.body.style.cursor !== cursor) {
+            document.body.style.cursor = cursor;
         }
     }
 
