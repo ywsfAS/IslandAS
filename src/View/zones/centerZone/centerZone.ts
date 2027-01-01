@@ -42,7 +42,7 @@ export class CenterZone extends Zone {
             new Lantern(),
             new LampPost(),
             new Crat(),
-            new Platform({ variant: 'irregular' })
+            new Platform({ variant: 'irregular' }),
         ]
 
 
