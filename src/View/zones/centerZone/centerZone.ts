@@ -33,16 +33,19 @@ export class CenterZone extends Zone {
 
         this._models = [
             new MapBoard({ position: setPosition(state.center, 0, -25) }),
-            new Keyboard(),
-            new Controller(),
-            new MiniController(),
-            new RoundedController(),
-            new Headphone(),
-            new JukeBox(),
-            new Lantern(),
-            new LampPost(),
-            new Crat(),
-            new Platform({ variant: 'irregular' }),
+            new Keyboard({ position: setPosition(state.center, 0, 2.5, 1) }),
+            new Controller({ position: setPosition(state.center, -12, -12.5, 1) }),
+            new MiniController({ position: setPosition(state.center, 0, -5.5, 1) }),
+            new RoundedController({ position: setPosition(state.center, 12, -12.5, 1) }),
+            new Headphone({ position: setPosition(state.center, -20, 10, 3) }),
+            new JukeBox({ position: setPosition(state.center, -20, 10, 3) }),
+            new Lantern({ position: setPosition(state.center, 0, 10, 3) }),
+            new LampPost({ position: setPosition(state.center, 12, 10, 3) }),
+            new Crat({ position: setPosition(state.center, 0, 0) }),
+            new Platform({
+                variant: 'irregular',
+                position: setPosition(state.center, 10, 10),
+            }),
         ]
 
 

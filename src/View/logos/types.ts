@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import type { PhysicsBodyMode } from '../physics/physicsActor';
 
 export interface LogoOptions {
     asset: string;
@@ -7,6 +8,7 @@ export interface LogoOptions {
     depth: number;
     layerSpacing: number;
     interaction: LogoInteractionOptions;
+    physics?: PhysicsBodyMode;
     grassExclusionRadius?: number;
 }
 

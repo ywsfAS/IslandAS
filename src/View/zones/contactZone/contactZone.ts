@@ -20,7 +20,6 @@ import { Wreath } from "../../models/contact/wreath/wreath";
 import { Mailbox } from "../../models/contact/mailbox/mailbox";
 import { EMAIL_OPTIONS } from './default';
 import * as THREE from 'three';
-import type { PhysicsBodyMode } from '../../physics/physicsActor';
 import { View } from "../../view";
 import type { Achievement } from "../../achievements/types";
 
@@ -39,17 +38,7 @@ export class ContactZone extends Zone {
     constructor(state: ContactZoneState, options?: Partial<ZoneParams>) {
         super(state, options);
 
-        const positionAt = (offsetX: number, offsetZ: number, offsetY?: number) => setPosition(state.center, offsetX, offsetZ, offsetY);
-        const enablePhysics = <T extends { enablePhysics(mode: PhysicsBodyMode): void }>(
-            object: T,
-            mode: PhysicsBodyMode,
-        ): T => {
-            object.enablePhysics(mode);
-            return object;
-        };
-
-        const sayHello = () => {
-            console.log("eeeee");
+        const sendEmail = () => {
             const { email, subject, body } = EMAIL_OPTIONS;
             const sub = encodeURIComponent(subject);
             const content = encodeURIComponent(body);
@@ -58,7 +47,7 @@ export class ContactZone extends Zone {
         };
         this._menus = [
             new IntroMenu(createIntroMenuOptions(
-                positionAt(5, 0, 7),
+                setPosition(state.center, 5, 0, 7),
                 'Take a seat',
                 'Rest',
                 'fa-solid fa-chair',
@@ -66,28 +55,28 @@ export class ContactZone extends Zone {
                 "Take a seat, enjoy the island, and stay awhile. Or, you know... get out of my island. I'm coming for you!"
             )),
             new IntroMenu(createIntroMenuOptions(
-                positionAt(5, 7.5, 10),
+                setPosition(state.center, 5, 7.5, 10),
                 'Check the mailbox',
                 'Send',
                 'fa-solid fa-envelope',
                 'Have something in mind?',
                 "Got an idea, a question, or just feel like saying hello? Drop me a message! Life gets busy and I might take a little while to reply, but don't worry, your message won't be piped to /dev/null. Just kidding... probably. Send it anyway!"
-            ), sayHello),
+            ), sendEmail),
         ];
 
         this._models = [
-            enablePhysics(new Bench({ position: positionAt(5, 0), rotation: new THREE.Euler(0, 3 * Math.PI / 2, 0) }), 'dynamic'),
-            enablePhysics(new Lantern({ position: positionAt(5, -8) }), 'fixed'),
-            enablePhysics(new PresentCube({ position: positionAt(0, 4) }), 'dynamic'),
-            enablePhysics(new PresentRectangle({ position: positionAt(0, -4) }), 'dynamic'),
-            enablePhysics(new Wreath({ position: positionAt(-1, 0), rotation: new THREE.Euler(0, Math.PI / 2, 0) }), 'dynamic'),
-            enablePhysics(new Mailbox({ position: positionAt(5, 8), rotation: new THREE.Euler(0, 3 * Math.PI / 2, 0) }), 'fixed'),
+            new Bench({ position: setPosition(state.center, 5, 0), rotation: new THREE.Euler(0, 3 * Math.PI / 2, 0) }),
+            new Lantern({ position: setPosition(state.center, 5, -8) }),
+            new PresentCube({ position: setPosition(state.center, 0, 4) }),
+            new PresentRectangle({ position: setPosition(state.center, 0, -4) }),
+            new Wreath({ position: setPosition(state.center, -1, 0), rotation: new THREE.Euler(0, Math.PI / 2, 0) }),
+            new Mailbox({ position: setPosition(state.center, 5, 8), rotation: new THREE.Euler(0, 3 * Math.PI / 2, 0) }),
         ];
 
         this._logos = [
-            enablePhysics(new Github({ position: positionAt(-8, 0) }), 'dynamic'),
-            enablePhysics(new Linkedin({ position: positionAt(-8, -8) }), 'dynamic'),
-            enablePhysics(new TypeScriptLogo({ position: positionAt(-8, 8) }), 'dynamic'),
+            new Github({ position: setPosition(state.center, -8, 0) }),
+            new Linkedin({ position: setPosition(state.center, -8, -8) }),
+            new TypeScriptLogo({ position: setPosition(state.center, -8, 8) }),
         ];
     }
 

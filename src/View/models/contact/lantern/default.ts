@@ -6,5 +6,6 @@ export const DEFAULT_LANTERN_OPTIONS: ModelOptions = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(4, 6, 4),
+    physics: { mode: 'fixed' },
     grassExclusionRadius: 1,
 };

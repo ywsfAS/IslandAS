@@ -6,5 +6,6 @@ export const DEFAULT_MAILBOX_OPTIONS: ModelOptions = {
     position: new THREE.Vector3(),
     rotation: new THREE.Euler(),
     scale: new THREE.Vector3(10, 10, 10),
+    physics: { mode: 'fixed' },
     grassExclusionRadius: 1.25,
 };

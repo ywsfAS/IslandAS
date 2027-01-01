@@ -42,6 +42,7 @@ export abstract class Logo {
             ...options,
             position: options.position?.clone() ?? defaults.position.clone(),
         };
+        this._physicsMode = this._options.physics;
 
         this.load().catch((error: unknown) => {
             console.error(`Failed to load logo: ${this._options.asset}`, error);

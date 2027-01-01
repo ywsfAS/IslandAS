@@ -52,10 +52,8 @@ export class IntroZone extends Zone {
         new IntroTree("tree", treeOptions);
         new IntroTree("tree-trunk", treeOptions);
 
-        const positionAt = (offsetX: number, offsetZ: number, offsetY?: number) => setPosition(state.center, offsetX, offsetZ, offsetY);
-
         this._menus = [new IntroMenu(createIntroMenuOptions(
-            positionAt(0, 30, 12),
+            setPosition(state.center, 0, 30, 12),
             'Driven by curiosity',
             'My Journey',
             'fa-solid fa-book-open',
@@ -63,7 +61,7 @@ export class IntroZone extends Zone {
             "My interest in software started with a simple curiosity about computers and how the things we use every day actually work. Over time, that curiosity grew into a passion for programming, from building web applications to exploring system programming and low-level concepts. I enjoy understanding the internals behind the abstractions, experimenting with new ideas, building things, and constantly learning through books and hands-on exploration."
         )),
         new IntroMenu(createIntroMenuOptions(
-            positionAt(20, 0, 10),
+            setPosition(state.center, 20, 0, 10),
             'What I build',
             'Projects',
             'fa-solid fa-code',
@@ -71,7 +69,7 @@ export class IntroZone extends Zone {
             'I enjoy designing and developing software, with a focus on backend engineering, architecture, and interactive experiences.',
         )),
         new IntroMenu(createIntroMenuOptions(
-            positionAt(20, 16, 10),
+            setPosition(state.center, 20, 16, 10),
             'My toolbox',
             'Skills',
             'fa-solid fa-toolbox',
@@ -79,7 +77,7 @@ export class IntroZone extends Zone {
             'From low-level programming to full-stack development, I enjoy working with C, C++, C#, .NET, TypeScript, React, and SQL. Each tool offers a different way to understand problems, build solutions, and turn ideas into working software.'
         )),
         new IntroMenu(createIntroMenuOptions(
-            positionAt(0, 0, 8),
+            setPosition(state.center, 0, 0, 8),
             'Beyond the code',
             'More',
             'fa-solid fa-compass',
@@ -88,7 +86,7 @@ export class IntroZone extends Zone {
 
         )),
         new IntroMenu(createIntroMenuOptions(
-            positionAt(0, -30, 6),
+            setPosition(state.center, 0, -30, 6),
             'A hidden secret',
             'Treasure',
             'fa-solid fa-gem',
@@ -97,7 +95,7 @@ export class IntroZone extends Zone {
 
         )),
         new IntroMenu(createIntroMenuOptions(
-            positionAt(20, -8, 6),
+            setPosition(state.center, 20, -8, 6),
             'A few pages of inspiration',
             'Favorite Books',
             'fa-solid fa-bookmark',
@@ -105,7 +103,7 @@ export class IntroZone extends Zone {
             "Some books that have shaped the way I think about software and problem-solving: Domain-Driven Design by Eric Evans, The Art of Computer Programming by Donald Knuth, and Data Structures and Algorithm Analysis in C++ by Mark Allen Weiss. Always something new to learn between the pages."
         )),
         new IntroMenu(createIntroMenuOptions(
-            positionAt(-20, 0, 4),
+            setPosition(state.center, -20, 0, 4),
             'THE RESTING PLACE',
             'Rest',
             'fa-solid fa-bed',
@@ -115,51 +113,25 @@ export class IntroZone extends Zone {
         ];
 
         this._models = [
-            //new Floor({ position: positionAt(0, 30) }),
-            //new TentCanvas({ position: positionAt(0, 30) }),
-            //new BenchShort({ position: positionAt(0, 20), rotation: new THREE.Euler(0, Math.PI, 0) }),
-
-            //new Bedroll({ position: positionAt(-20, 0, 10), rotation: new THREE.Euler(0, Math.PI, 0) }),
-            //new BedrollPacked({ position: positionAt(-20, 8) }),
 
             // campfire at the center of the zone
-            new CampfirePit({ position: positionAt(0, 0) }),
-            new Fire({ position: positionAt(0, 0, 10) }),
-            new CampfireStand({ position: positionAt(0, 0) }),
+            new CampfirePit({ position: setPosition(state.center, 0, 0) }),
+            new Fire({ position: setPosition(state.center, 0, 0, 10) }),
+            new CampfireStand({ position: setPosition(state.center, 0, 0) }),
 
             // Reuse one tree-log mesh for the four campfire logs.
             new TreeLog([
-                { position: positionAt(10, 0) },
-                { position: positionAt(-10, 0) },
-                { position: positionAt(0, 10), rotation: new THREE.Euler(0, Math.PI / 2, 0) },
-                { position: positionAt(0, -10), rotation: new THREE.Euler(0, Math.PI / 2, 0) },
+                { position: setPosition(state.center, 10, 0) },
+                { position: setPosition(state.center, -10, 0) },
+                { position: setPosition(state.center, 0, 10), rotation: new THREE.Euler(0, Math.PI / 2, 0) },
+                { position: setPosition(state.center, 0, -10), rotation: new THREE.Euler(0, Math.PI / 2, 0) },
             ], "small"),
 
-            // barrel 
-            //new Barrel({ position: positionAt(10, 22) }),
-            //new BarrelOpen({ position: positionAt(10, 15) }),
-            //new Bucket({ position: positionAt(10, 8) }),
-            new Chest({ position: positionAt(0, -30) }),
-            //new Bottle({ position: positionAt(0, -20) }, "small"),
-            //new Bottle({ position: positionAt(2, -20) }, "large"),
+            new Chest({ position: setPosition(state.center, 0, -30) }),
 
-            // tools
-            //new ToolAxe({ position: positionAt(11.5, 0), rotation: new THREE.Euler(-Math.PI / 4, Math.PI / 2, 0) }),
-            //new ToolAxeUpgraded({ position: positionAt(-11.5, 0), rotation: new THREE.Euler(Math.PI / 4, Math.PI / 2, -Math.PI / 4) }),
-
-            //new ToolPickaxe({ position: positionAt(0, 11.5) }),
-            //new ToolPickaxeUpgraded({ position: positionAt(0, -11.5) }),
-
-            // workbenches
-            //new Workbench({ position: positionAt(20, 0) }),
-            //new WorkbenchAnvil({ position: positionAt(20, 8) }),
-            //new WorkbenchGrind({ position: positionAt(20, 16) }),
-
-            new Box({ position: positionAt(20, -8), rotation: new THREE.Euler(0, Math.PI / 2, 0) }),
-            new Box({ position: positionAt(24, -8) }, "normal", "open"),
-            new Box({ position: positionAt(14, -12) }, "small", "open"),
-            //new Planks({ position: positionAt(30, -16) }),
-
+            new Box({ position: setPosition(state.center, 20, -8), rotation: new THREE.Euler(0, Math.PI / 2, 0) }),
+            new Box({ position: setPosition(state.center, 24, -8) }, "normal", "open"),
+            new Box({ position: setPosition(state.center, 14, -12) }, "small", "open"),
         ];
     }
 
