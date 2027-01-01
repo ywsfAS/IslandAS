@@ -14,7 +14,6 @@ import { PathState } from "./path/path";
 import { DEFAULT_CONTACT_PATH_CONFIG, DEFAULT_WORKSHOP_PATH_CONFIG } from "./path/default";
 import { TreesState } from "./trees/trees";
 import { FenceState } from "./fences/fence";
-import { BushesState } from "./bush/bush";
 import { RocksState } from "./rocks/rocks";
 import { PhysicsWorld } from "./physics/physicsWorld";
 export class State {
@@ -37,7 +36,6 @@ export class State {
     private readonly _workshopPath: PathState;
     private readonly _trees: TreesState;
     private _fences?: FenceState[];
-    private readonly _bushes: BushesState;
     private readonly _rocks: RocksState;
     private _mainAudioControls!: AudioControls;
     private _mainAudioPath = "/audio/global.mp3";
@@ -67,7 +65,6 @@ export class State {
         this._contactPath = new PathState(DEFAULT_CONTACT_PATH_CONFIG);
         this._workshopPath = new PathState(DEFAULT_WORKSHOP_PATH_CONFIG);
         this._trees = new TreesState();
-        this._bushes = new BushesState();
         this._rocks = new RocksState();
 
 
@@ -178,9 +175,6 @@ export class State {
             ];
         }
         return this._fences;
-    }
-    get bushes() {
-        return this._bushes;
     }
     get rocks() {
         return this._rocks;
